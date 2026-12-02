@@ -153,11 +153,6 @@
       font-weight: 600;
     }
 
-    input.price-input {
-      width: 130px;
-      font-weight: 600;
-    }
-
     .btn {
       border-radius: 8px;
       padding: 9px 13px;
@@ -193,6 +188,28 @@
       opacity: 0.92;
     }
 
+    .auto-save-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--white);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-save-toggle input[type="checkbox"] {
+      accent-color: var(--buy-bright);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
     /* Active Config Banner */
     .active-bar {
       display: flex;
@@ -213,13 +230,25 @@
       color: #93c5fd;
     }
 
-    /* Single Dominating Box */
+    /* Dominating Boxes Grid (Volume Dominance + Order Count Dominance) */
+    .dom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1120px) {
+      .dom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .dom-single-card {
       background: var(--panel);
       border: 1px solid var(--border-bright);
       border-radius: 12px;
       padding: 14px 18px;
-      margin-bottom: 16px;
     }
 
     .dom-single-card.buy-dom {
@@ -285,221 +314,6 @@
 
     .dom-stats span {
       color: var(--muted);
-    }
-
-    /* Box 3: Trade Wall Monitor & Backtest Logger */
-    .trade-monitor-card {
-      background: var(--panel);
-      border: 1px solid var(--blue-bright);
-      border-radius: 12px;
-      padding: 15px 18px;
-      margin-bottom: 16px;
-    }
-
-    .monitor-metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 1100px) {
-      .monitor-metrics-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .m-stat-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border-bright);
-      border-radius: 9px;
-      padding: 10px 12px;
-    }
-
-    .m-stat-box.cleared-box {
-      background: var(--buy-bg);
-      border-color: var(--buy-border);
-    }
-
-    .m-stat-box.tp-hit-box {
-      background: var(--buy-bg);
-      border-color: var(--buy-bright);
-    }
-
-    .m-stat-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    .m-stat-val {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--white);
-    }
-
-    .m-stat-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .log-list {
-      max-height: 170px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      background: var(--black);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-    }
-
-    .log-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: var(--panel-2);
-      border-left: 3px solid var(--blue-bright);
-    }
-
-    .log-row.drop {
-      border-left-color: var(--buy-bright);
-    }
-
-    .log-row.rise {
-      border-left-color: var(--sell-bright);
-    }
-
-    /* Dual Wall Checkers Grid */
-    .walls-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 1120px) {
-      .walls-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .wall-section {
-      background: var(--panel);
-      border: 1px solid var(--border-bright);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .wall-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .wall-header h2 {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--white);
-    }
-
-    .wall-inputs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .wall-status-box {
-      border-radius: 10px;
-      padding: 11px 13px;
-      border: 1px solid var(--border-bright);
-      background: var(--panel-2);
-      margin-bottom: 12px;
-    }
-
-    .wall-status-box.clear-path {
-      background: var(--buy-bg);
-      border-color: var(--buy-border);
-    }
-
-    .wall-status-box.blocked-path {
-      background: var(--sell-bg);
-      border-color: var(--sell-border);
-    }
-
-    .wall-status-box.shield-active {
-      background: var(--blue-soft);
-      border-color: var(--blue-bright);
-    }
-
-    .wall-status-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      color: var(--white);
-    }
-
-    .wall-status-box.clear-path .wall-status-title {
-      color: var(--buy-bright);
-    }
-
-    .wall-status-box.blocked-path .wall-status-title {
-      color: var(--sell-bright);
-    }
-
-    .wall-status-box.shield-active .wall-status-title {
-      color: #93c5fd;
-    }
-
-    .wall-status-sub {
-      font-size: 0.81rem;
-      color: var(--white);
-    }
-
-    .wall-list {
-      max-height: 230px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .wall-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--black);
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-    }
-
-    .wall-item.bid {
-      border-left-color: var(--buy-bright);
-    }
-
-    .wall-item.ask {
-      border-left-color: var(--sell-bright);
     }
 
     /* Main Two-Column Grid */
@@ -710,6 +524,12 @@
           <input id="threshInput" class="thresh-input" type="number" step="any" min="0" value="1000" />
         </div>
 
+        <label class="auto-save-toggle" title="Automatically append CSV on 1H candle close">
+          <input id="autoSaveCsvCheckbox" type="checkbox" checked />
+          Auto-Save CSV on Close
+        </label>
+
+        <button id="linkCsvBtn" class="btn btn-export" type="button">📄 Link Target CSV</button>
         <button id="applyBtn" class="btn btn-primary" type="button">Apply / Connect</button>
         <button id="exportBtn" class="btn btn-export" type="button">⬇ Download Trades CSV</button>
         <button id="clearBtn" class="btn btn-clear" type="button">Reset Data</button>
@@ -721,199 +541,45 @@
       <div>
         Pair: <strong id="activePairLabel">NOT SET</strong> &nbsp;|&nbsp;
         Whale Rule: <strong id="activeRuleLabel">USDT &ge; $1,000.00</strong> &nbsp;|&nbsp;
+        1H Candle (:30 Cycle): <strong id="candleWindowLabel">--:-- - --:--</strong> &nbsp;|&nbsp;
+        Closes In: <strong id="candleCountdownLabel">--:--</strong> &nbsp;|&nbsp;
+        CSV Target: <strong id="csvTargetLabel">Not Linked (Will prompt once)</strong> &nbsp;|&nbsp;
         Total Trades Captured: <strong id="totalTradesLabel">0</strong>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-        <span id="depthStatusBadge" class="badge-count">Depth: Idle</span>
         <span id="lastUpdateLabel" style="color: var(--white); font-size: 0.8rem;">
           Enter a Futures Pair above and click Apply / Connect.
         </span>
       </div>
     </div>
 
-    <!-- Single Dominating Box (Combined Retail + Whale BUY vs SELL USDT Volume) -->
-    <div id="domSingleCard" class="dom-single-card">
-      <div class="dom-top">
-        <span class="dom-label">📊 Dominating Flow (Retail + Whale BUY USDT Volume vs SELL USDT Volume)</span>
-        <span id="domChip" class="dom-chip">WAITING</span>
-      </div>
-      <div id="domWinner" class="dom-winner">No Volume Yet</div>
-      <div class="dom-stats">
-        <div><span>Total BUY Volume (R + W):</span> <strong id="domTotalBuy">$0.00</strong></div>
-        <div><span>Total SELL Volume (R + W):</span> <strong id="domTotalSell">$0.00</strong></div>
-        <div><span>Volume Difference:</span> <strong id="domDiff">$0.00</strong></div>
-      </div>
-    </div>
-
-    <!-- Box 3: Trade Wall Monitor & Backtest Logger -->
-    <div class="trade-monitor-card">
-      <div class="wall-header">
-        <h2>📈 Box 3: Trade Wall Removal Monitor &amp; Backtest Logger</h2>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <span id="tradeMonitorBadge" class="badge-count">Inactive</span>
-          <button id="exportTradeLogBtn" class="btn btn-export" type="button" style="padding: 5px 10px; font-size: 0.78rem;">⬇ Export Monitor CSV</button>
+    <!-- Dominating Boxes (Combined Retail + Whale BUY vs SELL Volume & Order Count) -->
+    <div class="dom-grid">
+      <!-- Box A: Volume Dominance -->
+      <div id="domSingleCard" class="dom-single-card">
+        <div class="dom-top">
+          <span class="dom-label">📊 Dominating Flow (Retail + Whale BUY USDT Volume vs SELL USDT Volume)</span>
+          <span id="domChip" class="dom-chip">WAITING</span>
+        </div>
+        <div id="domWinner" class="dom-winner">No Volume Yet</div>
+        <div class="dom-stats">
+          <div><span>Total BUY Volume (R + W):</span> <strong id="domTotalBuy">$0.00</strong></div>
+          <div><span>Total SELL Volume (R + W):</span> <strong id="domTotalSell">$0.00</strong></div>
+          <div><span>Volume Difference:</span> <strong id="domDiff">$0.00</strong></div>
         </div>
       </div>
 
-      <div class="wall-inputs">
-        <div class="field">
-          <label for="tmEntryInput">Trade Entry Price</label>
-          <input id="tmEntryInput" class="price-input" type="number" step="any" placeholder="0.0033891" />
+      <!-- Box B: Order Count Dominance -->
+      <div id="orderDomCard" class="dom-single-card">
+        <div class="dom-top">
+          <span class="dom-label">🔢 Dominating Orders (Retail + Whale BUY Orders vs SELL Orders)</span>
+          <span id="orderDomChip" class="dom-chip">WAITING</span>
         </div>
-
-        <div class="field">
-          <label for="tmTpInput">Trade TP Price</label>
-          <input id="tmTpInput" class="price-input" type="number" step="any" placeholder="0.0035079" />
-        </div>
-
-        <div class="field">
-          <label for="tmModeSelect">Wall Threshold Type</label>
-          <select id="tmModeSelect">
-            <option value="USDT" selected>USDT ($)</option>
-            <option value="QTY">Qty (Coin)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label id="tmThreshLabel" for="tmThreshInput">Min Wall USDT ($)</label>
-          <input id="tmThreshInput" class="thresh-input" type="number" step="any" min="0" value="10000" />
-        </div>
-
-        <button id="startMonitorBtn" class="btn btn-primary" type="button">Start Trade Monitor</button>
-        <button id="stopMonitorBtn" class="btn btn-clear" type="button">Clear Monitor</button>
-      </div>
-
-      <div class="monitor-metrics-grid">
-        <div class="m-stat-box">
-          <div class="m-stat-label">Setup &amp; Move %</div>
-          <div id="tmSetupVal" class="m-stat-val">—</div>
-          <div id="tmSetupSub" class="m-stat-sub">Pair &amp; Entry &rarr; TP</div>
-        </div>
-
-        <div class="m-stat-box">
-          <div class="m-stat-label">Initial Walls (Start)</div>
-          <div id="tmInitWalls" class="m-stat-val">0</div>
-          <div id="tmInitVol" class="m-stat-sub">$0.00</div>
-        </div>
-
-        <div class="m-stat-box">
-          <div class="m-stat-label">Current Remaining Walls</div>
-          <div id="tmCurrWalls" class="m-stat-val">0</div>
-          <div id="tmCurrVol" class="m-stat-sub">$0.00</div>
-        </div>
-
-        <div id="tmClearedCard" class="m-stat-box">
-          <div class="m-stat-label">Walls Removed / Cleared</div>
-          <div id="tmClearedWalls" class="m-stat-val">0 (0%)</div>
-          <div id="tmClearedSub" class="m-stat-sub">Waiting to start</div>
-        </div>
-
-        <div id="tmStatusCard" class="m-stat-box">
-          <div class="m-stat-label">Trade Path Status</div>
-          <div id="tmPathStatus" class="m-stat-val">IDLE</div>
-          <div id="tmLastPriceSub" class="m-stat-sub">Live Price: —</div>
-        </div>
-      </div>
-
-      <div class="sub-title">Wall Change Timeline (Tracks How Walls Disappear as Price Moves)</div>
-      <div id="tmLogList" class="log-list">
-        <div class="empty-msg">Connect a pair, enter Entry &amp; TP prices, and click "Start Trade Monitor".</div>
-      </div>
-    </div>
-
-    <!-- Dual Order Book Wall Checkers -->
-    <div class="walls-grid">
-      <!-- Box 1: Entry -> TP Path -->
-      <div class="wall-section">
-        <div class="wall-header">
-          <h2>🎯 Box 1: Entry &rarr; TP Path Walls</h2>
-          <span id="tpCountBadge" class="badge-count">0 walls</span>
-        </div>
-
-        <div class="wall-inputs">
-          <div class="field">
-            <label for="entryPriceInput">Entry Price</label>
-            <input id="entryPriceInput" class="price-input" type="number" step="any" placeholder="0.0035424" />
-          </div>
-
-          <div class="field">
-            <label for="tpPriceInput">TP Price</label>
-            <input id="tpPriceInput" class="price-input" type="number" step="any" placeholder="0.0034514" />
-          </div>
-
-          <div class="field">
-            <label for="wallModeSelect">Threshold Type</label>
-            <select id="wallModeSelect">
-              <option value="USDT" selected>USDT ($)</option>
-              <option value="QTY">Qty (Coin)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label id="wallThreshLabel" for="wallThreshInput">Min Wall USDT ($)</label>
-            <input id="wallThreshInput" class="thresh-input" type="number" step="any" min="0" value="10000" />
-          </div>
-
-          <button id="checkWallBtn" class="btn btn-primary" type="button">Check TP Path</button>
-        </div>
-
-        <div id="wallStatusBox" class="wall-status-box">
-          <div id="wallStatusTitle" class="wall-status-title">Enter Entry &amp; TP Prices</div>
-          <div id="wallStatusSub" class="wall-status-sub">
-            Short (Entry &gt; TP) checks Buy Walls; Long (Entry &lt; TP) checks Sell Walls.
-          </div>
-        </div>
-
-        <div class="sub-title">Floating Walls in Entry &rarr; TP Path</div>
-        <div id="wallList" class="wall-list">
-          <div class="empty-msg">Set Entry and TP prices above to monitor path walls.</div>
-        </div>
-      </div>
-
-      <!-- Box 2: Entry -> Candle High / Low -->
-      <div class="wall-section">
-        <div class="wall-header">
-          <h2>🕯️ Box 2: Entry &rarr; Candle High / Low Walls</h2>
-          <span id="candleCountBadge" class="badge-count">0 walls</span>
-        </div>
-
-        <div class="wall-inputs">
-          <div class="field">
-            <label for="candleEntryInput">Entry Price</label>
-            <input id="candleEntryInput" class="price-input" type="number" step="any" placeholder="0.0035424" />
-          </div>
-
-          <div class="field">
-            <label for="candleExtremeInput">Candle High / Low</label>
-            <input id="candleExtremeInput" class="price-input" type="number" step="any" placeholder="High (Short) / Low (Long)" />
-          </div>
-
-          <div class="field">
-            <label for="candleModeSelect">Threshold Type</label>
-            <select id="candleModeSelect">
-              <option value="USDT" selected>USDT ($)</option>
-              <option value="QTY">Qty (Coin)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label id="candleThreshLabel" for="candleThreshInput">Min Wall USDT ($)</label>
-            <input id="candleThreshInput" class="thresh-input" type="number" step="any" min="0" value="10000" />
-          </div>
-
-          <button id="checkCandleBtn" class="btn btn-primary" type="button">Check Candle Zone</button>
-        </div>
-
-        <div id="candleStatusBox" class="wall-status-box">
-          <div id="candleStatusTitle" class="wall-status-title">Enter Entry &amp; Candle High / Low</div>
-          <div id="candleStatusSub" class="wall-status-sub">
-            Candle High &gt; Entry checks Sell Walls (Short); Candle Low &lt; Entry checks Buy Walls (Long).
-          </div>
-        </div>
-
-        <div class="sub-title">Floating Walls in Entry &rarr; Candle High / Low</div>
-        <div id="candleWallList" class="wall-list">
-          <div class="empty-msg">Set Entry and Candle High/Low prices above to monitor walls.</div>
+        <div id="orderDomWinner" class="dom-winner">No Orders Yet</div>
+        <div class="dom-stats">
+          <div><span>Total BUY Orders (R + W):</span> <strong id="orderDomTotalBuy">0</strong></div>
+          <div><span>Total SELL Orders (R + W):</span> <strong id="orderDomTotalSell">0</strong></div>
+          <div><span>Order Difference:</span> <strong id="orderDomDiff">0</strong></div>
         </div>
       </div>
     </div>
@@ -981,54 +647,64 @@
   </div>
 
   <script>
+    const HOUR_MS = 60 * 60 * 1000;
+
     let ws = null;
-    let depthWs = null;
     let activeSymbol = "";
     let thresholdMode = "USDT";
     let thresholdValue = 1000;
-    let lastLivePrice = null;
 
-    // Live order book maps: priceStr -> qtyFloat
-    let bidsMap = new Map();
-    let asksMap = new Map();
+    // 1-Hour candle cycle aligned to local :30 (e.g., 12:30 - 13:30, 13:30 - 14:30)
+    let currentCandleStartMs = getCandleStartMs(Date.now());
+    let isRotatingCandle = false;
 
-    // Box 1: Entry -> TP Wall Checker config
-    let entryPriceVal = null;
-    let tpPriceVal = null;
-    let wallThresholdMode = "USDT";
-    let wallThresholdValue = 10000;
-
-    // Box 2: Entry -> Candle High/Low Wall Checker config
-    let candleEntryVal = null;
-    let candleExtremeVal = null;
-    let candleThresholdMode = "USDT";
-    let candleThresholdValue = 10000;
-
-    // Box 3: Trade Wall Monitor & Backtest Logger state
-    let tradeMonitor = {
-      active: false,
-      symbol: "",
-      entry: null,
-      tp: null,
-      isShort: false,
-      movePct: 0,
-      mode: "USDT",
-      thresh: 10000,
-      initialCount: null,
-      initialUsdt: 0,
-      lastLoggedCount: null,
-      tpHit: false,
-      tpHitTime: "",
-      logs: []
-    };
+    // Persistent CSV file handle so rows can be appended side-by-side without repeated popups
+    let csvFileHandle = null;
+    let csvHeaderWritten = false;
 
     let rawTrades = [];
     let summary = createEmptySummary();
     let boxesMap = new Map();
     let needsRender = false;
-    let needsWallRender = false;
 
     const MAX_RENDER_BOXES = 120;
+
+    const CSV_HEADERS = [
+      "date",
+      "candle_window",
+      "time",
+      "symbol",
+      "price",
+      "qty",
+      "side",
+      "category",
+      "usdt_value",
+      "threshold_mode",
+      "threshold_value"
+    ];
+
+    function getCandleStartMs(timestampMs) {
+      const d = new Date(timestampMs);
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), 30, 0, 0);
+      if (d.getMinutes() < 30) {
+        start.setHours(start.getHours() - 1);
+      }
+      return start.getTime();
+    }
+
+    function formatClockHM(ms) {
+      const d = new Date(ms);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatCountdown(remainingMs) {
+      const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
 
     function createEmptySummary() {
       return {
@@ -1047,43 +723,60 @@
     const modeSelect = document.getElementById("modeSelect");
     const threshLabel = document.getElementById("threshLabel");
     const threshInput = document.getElementById("threshInput");
+    const autoSaveCsvCheckbox = document.getElementById("autoSaveCsvCheckbox");
+    const linkCsvBtn = document.getElementById("linkCsvBtn");
     const applyBtn = document.getElementById("applyBtn");
     const exportBtn = document.getElementById("exportBtn");
     const clearBtn = document.getElementById("clearBtn");
 
-    // Box 1 elements
-    const entryPriceInput = document.getElementById("entryPriceInput");
-    const tpPriceInput = document.getElementById("tpPriceInput");
-    const wallModeSelect = document.getElementById("wallModeSelect");
-    const wallThreshLabel = document.getElementById("wallThreshLabel");
-    const wallThreshInput = document.getElementById("wallThreshInput");
-    const checkWallBtn = document.getElementById("checkWallBtn");
-
-    // Box 2 elements
-    const candleEntryInput = document.getElementById("candleEntryInput");
-    const candleExtremeInput = document.getElementById("candleExtremeInput");
-    const candleModeSelect = document.getElementById("candleModeSelect");
-    const candleThreshLabel = document.getElementById("candleThreshLabel");
-    const candleThreshInput = document.getElementById("candleThreshInput");
-    const checkCandleBtn = document.getElementById("checkCandleBtn");
-
-    // Box 3 elements
-    const tmEntryInput = document.getElementById("tmEntryInput");
-    const tmTpInput = document.getElementById("tmTpInput");
-    const tmModeSelect = document.getElementById("tmModeSelect");
-    const tmThreshLabel = document.getElementById("tmThreshLabel");
-    const tmThreshInput = document.getElementById("tmThreshInput");
-    const startMonitorBtn = document.getElementById("startMonitorBtn");
-    const stopMonitorBtn = document.getElementById("stopMonitorBtn");
-    const exportTradeLogBtn = document.getElementById("exportTradeLogBtn");
-
-    const depthStatusBadge = document.getElementById("depthStatusBadge");
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
     const activePairLabel = document.getElementById("activePairLabel");
     const activeRuleLabel = document.getElementById("activeRuleLabel");
+    const candleWindowLabel = document.getElementById("candleWindowLabel");
+    const candleCountdownLabel = document.getElementById("candleCountdownLabel");
+    const csvTargetLabel = document.getElementById("csvTargetLabel");
     const totalTradesLabel = document.getElementById("totalTradesLabel");
     const lastUpdateLabel = document.getElementById("lastUpdateLabel");
+
+    function updateCsvTargetLabel() {
+      if (csvFileHandle) {
+        csvTargetLabel.textContent = `${csvFileHandle.name} (Appending)`;
+      } else if (typeof window.showSaveFilePicker === "function") {
+        csvTargetLabel.textContent = "Not Linked (Click Link Target CSV)";
+      } else {
+        csvTargetLabel.textContent = "Browser Download Fallback";
+      }
+    }
+
+    async function pickTargetCsvFile(defaultName = "Binance_Futures_1H_Log.csv") {
+      if (typeof window.showSaveFilePicker !== "function") {
+        return null;
+      }
+      const handle = await window.showSaveFilePicker({
+        suggestedName: defaultName,
+        types: [{
+          description: "CSV Files",
+          accept: { "text/csv": [".csv"] }
+        }]
+      });
+      csvFileHandle = handle;
+      const existingFile = await handle.getFile();
+      csvHeaderWritten = existingFile.size > 0;
+      updateCsvTargetLabel();
+      return handle;
+    }
+
+    linkCsvBtn.addEventListener("click", async () => {
+      try {
+        const basePair = (pairInput.value || activeSymbol || "BINANCE").trim().toUpperCase();
+        await pickTargetCsvFile(`${basePair}_1H_OrderFlow.csv`);
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          console.error("CSV link error:", err);
+        }
+      }
+    });
 
     function updateThresholdLabelUI() {
       if (modeSelect.value === "USDT") {
@@ -1095,215 +788,90 @@
       }
     }
 
-    function updateWallThresholdLabelUI() {
-      if (wallModeSelect.value === "USDT") {
-        wallThreshLabel.textContent = "Min Wall USDT ($)";
-        if (Number(wallThreshInput.value) === 1) wallThreshInput.value = "10000";
-      } else {
-        wallThreshLabel.textContent = "Min Wall Qty (Coin)";
-        if (Number(wallThreshInput.value) === 10000) wallThreshInput.value = "1";
-      }
-    }
-
-    function updateCandleThresholdLabelUI() {
-      if (candleModeSelect.value === "USDT") {
-        candleThreshLabel.textContent = "Min Wall USDT ($)";
-        if (Number(candleThreshInput.value) === 1) candleThreshInput.value = "10000";
-      } else {
-        candleThreshLabel.textContent = "Min Wall Qty (Coin)";
-        if (Number(candleThreshInput.value) === 10000) candleThreshInput.value = "1";
-      }
-    }
-
-    function updateTmThresholdLabelUI() {
-      if (tmModeSelect.value === "USDT") {
-        tmThreshLabel.textContent = "Min Wall USDT ($)";
-        if (Number(tmThreshInput.value) === 1) tmThreshInput.value = "10000";
-      } else {
-        tmThreshLabel.textContent = "Min Wall Qty (Coin)";
-        if (Number(tmThreshInput.value) === 10000) tmThreshInput.value = "1";
-      }
-    }
-
     modeSelect.addEventListener("change", updateThresholdLabelUI);
-    wallModeSelect.addEventListener("change", updateWallThresholdLabelUI);
-    candleModeSelect.addEventListener("change", updateCandleThresholdLabelUI);
-    tmModeSelect.addEventListener("change", updateTmThresholdLabelUI);
 
-    function syncBox1ConfigFromInputs() {
-      const eVal = parseFloat(entryPriceInput.value);
-      const tVal = parseFloat(tpPriceInput.value);
-      entryPriceVal = Number.isFinite(eVal) && eVal > 0 ? eVal : null;
-      tpPriceVal = Number.isFinite(tVal) && tVal > 0 ? tVal : null;
+    function buildCsvRows(tradesList, candleStartMs) {
+      const candleEndMs = candleStartMs + HOUR_MS;
+      const candleRange = `${formatClockHM(candleStartMs)}-${formatClockHM(candleEndMs)}`;
+      const d = new Date(candleStartMs);
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-      wallThresholdMode = wallModeSelect.value;
-      const wVal = parseFloat(wallThreshInput.value);
-      wallThresholdValue = Number.isNaN(wVal) || wVal < 0 ? 0 : wVal;
-      needsWallRender = true;
-    }
-
-    function syncBox2ConfigFromInputs() {
-      const eVal = parseFloat(candleEntryInput.value);
-      const xVal = parseFloat(candleExtremeInput.value);
-      candleEntryVal = Number.isFinite(eVal) && eVal > 0 ? eVal : null;
-      candleExtremeVal = Number.isFinite(xVal) && xVal > 0 ? xVal : null;
-
-      candleThresholdMode = candleModeSelect.value;
-      const wVal = parseFloat(candleThreshInput.value);
-      candleThresholdValue = Number.isNaN(wVal) || wVal < 0 ? 0 : wVal;
-      needsWallRender = true;
-    }
-
-    checkWallBtn.addEventListener("click", () => {
-      syncBox1ConfigFromInputs();
-      renderWallCheckers();
-    });
-
-    checkCandleBtn.addEventListener("click", () => {
-      syncBox2ConfigFromInputs();
-      renderWallCheckers();
-    });
-
-    [entryPriceInput, tpPriceInput, wallThreshInput].forEach(el => {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") checkWallBtn.click();
-      });
-    });
-
-    [candleEntryInput, candleExtremeInput, candleThreshInput].forEach(el => {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") checkCandleBtn.click();
-      });
-    });
-
-    // ==========================================
-    // BOX 3: TRADE WALL MONITOR CONTROLS
-    // ==========================================
-    startMonitorBtn.addEventListener("click", () => {
-      if (!activeSymbol) {
-        alert("Pehle upar Futures Pair daal kar Apply / Connect dabayein.");
-        return;
-      }
-
-      const eVal = parseFloat(tmEntryInput.value);
-      const tVal = parseFloat(tmTpInput.value);
-      if (!Number.isFinite(eVal) || eVal <= 0 || !Number.isFinite(tVal) || tVal <= 0 || eVal === tVal) {
-        alert("Valid Trade Entry Price aur Trade TP Price daalein (dono alag hone chahiye).");
-        return;
-      }
-
-      const mode = tmModeSelect.value;
-      const wVal = parseFloat(tmThreshInput.value);
-      const thresh = Number.isNaN(wVal) || wVal < 0 ? 0 : wVal;
-
-      const isShort = eVal > tVal;
-      const movePct = (Math.abs(tVal - eVal) / eVal) * 100;
-
-      tradeMonitor = {
-        active: true,
-        symbol: activeSymbol,
-        entry: eVal,
-        tp: tVal,
-        isShort,
-        movePct,
-        mode,
-        thresh,
-        initialCount: null,
-        initialUsdt: 0,
-        lastLoggedCount: null,
-        tpHit: false,
-        tpHitTime: "",
-        logs: []
-      };
-
-      needsWallRender = true;
-      renderTradeMonitor();
-    });
-
-    stopMonitorBtn.addEventListener("click", () => {
-      tradeMonitor = {
-        active: false,
-        symbol: "",
-        entry: null,
-        tp: null,
-        isShort: false,
-        movePct: 0,
-        mode: "USDT",
-        thresh: 10000,
-        initialCount: null,
-        initialUsdt: 0,
-        lastLoggedCount: null,
-        tpHit: false,
-        tpHitTime: "",
-        logs: []
-      };
-      renderTradeMonitor();
-    });
-
-    [tmEntryInput, tmTpInput, tmThreshInput].forEach(el => {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") startMonitorBtn.click();
-      });
-    });
-
-    exportTradeLogBtn.addEventListener("click", () => {
-      if (!tradeMonitor.logs.length) {
-        alert("Abhi Trade Monitor mein koi log record nahi hai.");
-        return;
-      }
-
-      const headers = [
-        "time",
-        "symbol",
-        "direction",
-        "entry_price",
-        "tp_price",
-        "move_pct",
-        "threshold_mode",
-        "threshold_value",
-        "initial_walls",
-        "current_walls",
-        "walls_removed",
-        "current_wall_usdt",
-        "live_price",
-        "tp_hit",
-        "note"
-      ];
-
-      const rows = tradeMonitor.logs.map(item => [
-        item.time,
-        tradeMonitor.symbol,
-        tradeMonitor.isShort ? "SHORT" : "LONG",
-        tradeMonitor.entry,
-        tradeMonitor.tp,
-        tradeMonitor.movePct.toFixed(3),
-        tradeMonitor.mode,
-        tradeMonitor.thresh,
-        tradeMonitor.initialCount ?? 0,
-        item.currCount,
-        item.removed,
-        item.currUsdt.toFixed(2),
-        item.livePrice ?? "",
-        item.tpHit ? "YES" : "NO",
-        item.note
+      return tradesList.map(t => [
+        dateStr,
+        candleRange,
+        t.time,
+        activeSymbol || "UNKNOWN",
+        t.priceStr,
+        t.size,
+        t.side,
+        t.category,
+        t.usdt.toFixed(2),
+        thresholdMode,
+        thresholdValue
       ]);
+    }
 
-      const csvContent = [
-        headers.join(","),
-        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-      ].join("\n");
+    async function saveTradesToCsv(tradesList, candleStartMs, isAuto = false) {
+      if (!tradesList || !tradesList.length) return false;
+
+      const rows = buildCsvRows(tradesList, candleStartMs);
+      const linesText = rows
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n") + "\n";
+
+      if (typeof window.showSaveFilePicker === "function") {
+        try {
+          if (!csvFileHandle) {
+            const basePair = activeSymbol || "BINANCE";
+            await pickTargetCsvFile(`${basePair}_1H_OrderFlow.csv`);
+          }
+
+          if (csvFileHandle) {
+            const file = await csvFileHandle.getFile();
+            const existingSize = file.size;
+            const writable = await csvFileHandle.createWritable({ keepExistingData: true });
+
+            if (existingSize > 0) {
+              await writable.seek(existingSize);
+              await writable.write(linesText);
+            } else {
+              const headerLine = CSV_HEADERS.join(",") + "\n";
+              await writable.write(headerLine + linesText);
+              csvHeaderWritten = true;
+            }
+
+            await writable.close();
+            return true;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return false;
+          }
+          console.error("File write failed, using fallback:", err);
+        }
+      }
+
+      // Fallback when File System Access API is unavailable
+      const candleEndMs = candleStartMs + HOUR_MS;
+      const startLabel = formatClockHM(candleStartMs);
+      const endLabel = formatClockHM(candleEndMs);
+      const d = new Date(candleStartMs);
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const csvContent = CSV_HEADERS.join(",") + "\n" + linesText;
 
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const nowStr = new Date().toTimeString().split(" ")[0].replace(/:/g, "-");
+      const safeWindow = `${startLabel.replace(":", "-")}_to_${endLabel.replace(":", "-")}`;
+      const tag = isAuto ? "AUTO_1H" : "MANUAL";
       link.href = url;
-      link.download = `${tradeMonitor.symbol}_TradeWallLog_${nowStr}.csv`;
+      link.download = `${activeSymbol || "PAIR"}_${dateStr}_${safeWindow}_${tag}_${thresholdMode}_${thresholdValue}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-    });
+      return true;
+    }
 
     function resetBoxesAndData() {
       rawTrades = [];
@@ -1311,6 +879,49 @@
       boxesMap.clear();
       needsRender = true;
       renderDashboard();
+    }
+
+    async function handleCandleCloseAndRotate(closedCandleStart, newCandleStart, tradesToArchive) {
+      if (isRotatingCandle) return;
+      isRotatingCandle = true;
+
+      try {
+        let savedMsg = "";
+        if (autoSaveCsvCheckbox && autoSaveCsvCheckbox.checked && tradesToArchive.length > 0) {
+          const ok = await saveTradesToCsv(tradesToArchive, closedCandleStart, true);
+          if (ok) {
+            savedMsg = ` & appended ${tradesToArchive.length} trades to CSV`;
+          }
+        }
+
+        if (activeSymbol) {
+          lastUpdateLabel.textContent = `1H candle (${formatClockHM(closedCandleStart)}-${formatClockHM(newCandleStart)}) closed${savedMsg}. Fresh candle started!`;
+        }
+      } finally {
+        isRotatingCandle = false;
+      }
+    }
+
+    function checkCandleRotation(nowMs = Date.now()) {
+      const candleStart = getCandleStartMs(nowMs);
+      const candleEnd = candleStart + HOUR_MS;
+
+      candleWindowLabel.textContent = `${formatClockHM(candleStart)} - ${formatClockHM(candleEnd)}`;
+      candleCountdownLabel.textContent = formatCountdown(candleEnd - nowMs);
+
+      if (candleStart !== currentCandleStartMs && !isRotatingCandle) {
+        const closedCandleStart = currentCandleStartMs;
+        const tradesToArchive = rawTrades.slice();
+
+        // Advance candle window immediately and reset in-memory state once
+        currentCandleStartMs = candleStart;
+        rawTrades = [];
+        summary = createEmptySummary();
+        boxesMap.clear();
+        needsRender = true;
+
+        handleCandleCloseAndRotate(closedCandleStart, candleStart, tradesToArchive);
+      }
     }
 
     function classifyTrade(size, usdtVal) {
@@ -1384,374 +995,6 @@
     }
 
     // ==========================================
-    // ORDER BOOK DEPTH STREAM (Dynamic Floating Walls)
-    // ==========================================
-    function applyDepthSideUpdates(targetMap, updates) {
-      if (!Array.isArray(updates)) return;
-      for (let i = 0; i < updates.length; i++) {
-        const pStr = updates[i][0];
-        const qFloat = parseFloat(updates[i][1]);
-        if (Number.isNaN(qFloat) || qFloat <= 0) {
-          targetMap.delete(pStr);
-        } else {
-          targetMap.set(pStr, qFloat);
-        }
-      }
-    }
-
-    function connectDepthStream(symbol) {
-      if (depthWs) {
-        depthWs.onclose = null;
-        depthWs.close();
-        depthWs = null;
-      }
-
-      bidsMap.clear();
-      asksMap.clear();
-      needsWallRender = true;
-
-      const cleanSymbol = symbol.trim().toUpperCase();
-      if (!cleanSymbol) return;
-
-      depthStatusBadge.textContent = `Depth: Connecting ${cleanSymbol}...`;
-      const url = `wss://fstream.binance.com/ws/${cleanSymbol.toLowerCase()}@depth@100ms`;
-      depthWs = new WebSocket(url);
-
-      depthWs.onopen = () => {
-        depthStatusBadge.textContent = `Depth: LIVE (${cleanSymbol})`;
-      };
-
-      depthWs.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.b) applyDepthSideUpdates(bidsMap, msg.b);
-          if (msg.a) applyDepthSideUpdates(asksMap, msg.a);
-          needsWallRender = true;
-        } catch (err) {
-          console.error("Depth parse error:", err);
-        }
-      };
-
-      depthWs.onerror = () => {
-        depthStatusBadge.textContent = `Depth: Error`;
-      };
-
-      depthWs.onclose = () => {
-        depthStatusBadge.textContent = `Depth: Reconnecting...`;
-        setTimeout(() => {
-          if (activeSymbol === cleanSymbol) {
-            connectDepthStream(cleanSymbol);
-          }
-        }, 2500);
-      };
-    }
-
-    function meetsWallThreshold(qty, usdtVal, mode, thresh) {
-      return mode === "USDT" ? usdtVal >= thresh : qty >= thresh;
-    }
-
-    function collectWallsInRange(sourceMap, minPrice, maxPrice, sideLabel, sideClass, mode, thresh, sortDesc) {
-      const results = [];
-      sourceMap.forEach((qty, pStr) => {
-        const p = parseFloat(pStr);
-        if (!Number.isNaN(p) && p >= minPrice && p <= maxPrice) {
-          const usdtVal = p * qty;
-          if (meetsWallThreshold(qty, usdtVal, mode, thresh)) {
-            results.push({
-              side: sideLabel,
-              sideClass,
-              price: p,
-              priceStr: pStr,
-              qty,
-              usdt: usdtVal
-            });
-          }
-        }
-      });
-      results.sort((a, b) => (sortDesc ? b.price - a.price : a.price - b.price));
-      return results;
-    }
-
-    function renderTradeMonitor() {
-      const badge = document.getElementById("tradeMonitorBadge");
-      const setupVal = document.getElementById("tmSetupVal");
-      const setupSub = document.getElementById("tmSetupSub");
-      const initWallsEl = document.getElementById("tmInitWalls");
-      const initVolEl = document.getElementById("tmInitVol");
-      const currWallsEl = document.getElementById("tmCurrWalls");
-      const currVolEl = document.getElementById("tmCurrVol");
-      const clearedCard = document.getElementById("tmClearedCard");
-      const clearedWallsEl = document.getElementById("tmClearedWalls");
-      const clearedSubEl = document.getElementById("tmClearedSub");
-      const statusCard = document.getElementById("tmStatusCard");
-      const pathStatusEl = document.getElementById("tmPathStatus");
-      const lastPriceSubEl = document.getElementById("tmLastPriceSub");
-      const logListEl = document.getElementById("tmLogList");
-
-      clearedCard.className = "m-stat-box";
-      statusCard.className = "m-stat-box";
-
-      if (!tradeMonitor.active) {
-        badge.textContent = "Inactive";
-        setupVal.textContent = "—";
-        setupSub.textContent = "Pair & Entry → TP";
-        initWallsEl.textContent = "0";
-        initVolEl.textContent = "$0.00";
-        currWallsEl.textContent = "0";
-        currVolEl.textContent = "$0.00";
-        clearedWallsEl.textContent = "0 (0%)";
-        clearedSubEl.textContent = "Waiting to start";
-        pathStatusEl.textContent = "IDLE";
-        lastPriceSubEl.textContent = "Live Price: —";
-        logListEl.innerHTML = `<div class="empty-msg">Connect a pair, enter Entry &amp; TP prices, and click "Start Trade Monitor".</div>`;
-        return;
-      }
-
-      const minPrice = Math.min(tradeMonitor.entry, tradeMonitor.tp);
-      const maxPrice = Math.max(tradeMonitor.entry, tradeMonitor.tp);
-
-      if (bidsMap.size === 0 && asksMap.size === 0) {
-        badge.textContent = `Waiting Depth (${tradeMonitor.symbol})...`;
-        return;
-      }
-
-      const foundWalls = tradeMonitor.isShort
-        ? collectWallsInRange(bidsMap, minPrice, maxPrice, "BID", "bid", tradeMonitor.mode, tradeMonitor.thresh, true)
-        : collectWallsInRange(asksMap, minPrice, maxPrice, "ASK", "ask", tradeMonitor.mode, tradeMonitor.thresh, false);
-
-      const currCount = foundWalls.length;
-      const currUsdt = foundWalls.reduce((acc, w) => acc + w.usdt, 0);
-      const nowStr = formatTime(Date.now());
-
-      if (tradeMonitor.initialCount === null) {
-        tradeMonitor.initialCount = currCount;
-        tradeMonitor.initialUsdt = currUsdt;
-        tradeMonitor.lastLoggedCount = currCount;
-        tradeMonitor.logs.unshift({
-          time: nowStr,
-          currCount,
-          removed: 0,
-          currUsdt,
-          livePrice: lastLivePrice,
-          tpHit: false,
-          type: "init",
-          note: `Started Monitor • Initial ${tradeMonitor.isShort ? "Buy" : "Sell"} Walls: ${currCount} (${formatMoney(currUsdt)})`
-        });
-      } else if (currCount !== tradeMonitor.lastLoggedCount) {
-        const diffFromPrev = currCount - tradeMonitor.lastLoggedCount;
-        const removedTotal = Math.max(0, tradeMonitor.initialCount - currCount);
-        const actionText = diffFromPrev < 0
-          ? `${Math.abs(diffFromPrev)} wall${Math.abs(diffFromPrev) > 1 ? "s" : ""} removed/disappeared`
-          : `${diffFromPrev} new wall${diffFromPrev > 1 ? "s" : ""} added`;
-
-        tradeMonitor.lastLoggedCount = currCount;
-        tradeMonitor.logs.unshift({
-          time: nowStr,
-          currCount,
-          removed: removedTotal,
-          currUsdt,
-          livePrice: lastLivePrice,
-          tpHit: tradeMonitor.tpHit,
-          type: diffFromPrev < 0 ? "drop" : "rise",
-          note: `${actionText} → Remaining: ${currCount} (${formatMoney(currUsdt)})`
-        });
-        if (tradeMonitor.logs.length > 80) tradeMonitor.logs.pop();
-      }
-
-      if (!tradeMonitor.tpHit && lastLivePrice !== null) {
-        const hit = tradeMonitor.isShort
-          ? lastLivePrice <= tradeMonitor.tp
-          : lastLivePrice >= tradeMonitor.tp;
-        if (hit) {
-          tradeMonitor.tpHit = true;
-          tradeMonitor.tpHitTime = nowStr;
-          const removedTotal = Math.max(0, tradeMonitor.initialCount - currCount);
-          tradeMonitor.logs.unshift({
-            time: nowStr,
-            currCount,
-            removed: removedTotal,
-            currUsdt,
-            livePrice: lastLivePrice,
-            tpHit: true,
-            type: "drop",
-            note: `🎯 TP HIT at $${lastLivePrice}! Remaining walls: ${currCount}`
-          });
-        }
-      }
-
-      const initCount = tradeMonitor.initialCount;
-      const removedCount = Math.max(0, initCount - currCount);
-      const removedPct = initCount > 0 ? ((removedCount / initCount) * 100).toFixed(1) : (currCount === 0 ? "100.0" : "0.0");
-
-      badge.textContent = `ACTIVE • ${tradeMonitor.symbol}`;
-      setupVal.textContent = `${tradeMonitor.isShort ? "SHORT" : "LONG"} (${tradeMonitor.movePct.toFixed(2)}%)`;
-      setupSub.textContent = `${tradeMonitor.symbol} | ${tradeMonitor.entry} → ${tradeMonitor.tp}`;
-
-      initWallsEl.textContent = initCount.toLocaleString();
-      initVolEl.textContent = `${formatMoney(tradeMonitor.initialUsdt)} (${tradeMonitor.isShort ? "Buy" : "Sell"} Walls)`;
-
-      currWallsEl.textContent = currCount.toLocaleString();
-      currVolEl.textContent = formatMoney(currUsdt);
-
-      clearedWallsEl.textContent = `${removedCount.toLocaleString()} (${removedPct}%)`;
-      if (removedCount > 0 || currCount === 0) {
-        clearedCard.classList.add("cleared-box");
-        clearedSubEl.textContent = currCount === 0 ? "All path walls cleared!" : `Down from ${initCount} initial walls`;
-      } else {
-        clearedSubEl.textContent = currCount > initCount ? `+${currCount - initCount} more walls added` : "No walls removed yet";
-      }
-
-      if (tradeMonitor.tpHit) {
-        statusCard.classList.add("tp-hit-box");
-        pathStatusEl.textContent = `🎯 TP HIT (${tradeMonitor.tpHitTime})`;
-      } else if (currCount === 0) {
-        statusCard.classList.add("cleared-box");
-        pathStatusEl.textContent = "✅ PATH CLEAR";
-      } else {
-        pathStatusEl.textContent = `⏳ ${currCount} WALLS LEFT`;
-      }
-
-      lastPriceSubEl.textContent = lastLivePrice !== null ? `Live Price: $${lastLivePrice}` : "Live Price: —";
-
-      logListEl.innerHTML = tradeMonitor.logs.map(l => `
-        <div class="log-row ${l.type}">
-          <div><strong>[${l.time}]</strong> ${l.note}</div>
-          <div style="color: var(--muted);">Price: <strong style="color: var(--white);">${l.livePrice !== null ? "$" + l.livePrice : "—"}</strong></div>
-        </div>
-      `).join("");
-    }
-
-    function renderWallCheckers() {
-      renderTradeMonitor();
-      renderTpPathChecker();
-      renderCandleZoneChecker();
-    }
-
-    // Box 1: Entry -> TP
-    function renderTpPathChecker() {
-      const boxEl = document.getElementById("wallStatusBox");
-      const titleEl = document.getElementById("wallStatusTitle");
-      const subEl = document.getElementById("wallStatusSub");
-      const listEl = document.getElementById("wallList");
-      const badgeEl = document.getElementById("tpCountBadge");
-
-      boxEl.className = "wall-status-box";
-
-      if (entryPriceVal === null || tpPriceVal === null || entryPriceVal === tpPriceVal) {
-        badgeEl.textContent = "0 walls";
-        titleEl.textContent = "Enter Entry & TP Prices";
-        subEl.textContent = "Short (Entry > TP) checks Buy Walls; Long (Entry < TP) checks Sell Walls.";
-        listEl.innerHTML = `<div class="empty-msg">Set Entry and TP prices above to monitor path walls.</div>`;
-        return;
-      }
-
-      const isShortPath = entryPriceVal > tpPriceVal;
-      const minPrice = Math.min(entryPriceVal, tpPriceVal);
-      const maxPrice = Math.max(entryPriceVal, tpPriceVal);
-
-      const foundWalls = isShortPath
-        ? collectWallsInRange(bidsMap, minPrice, maxPrice, "BID (BUY WALL)", "bid", wallThresholdMode, wallThresholdValue, true)
-        : collectWallsInRange(asksMap, minPrice, maxPrice, "ASK (SELL WALL)", "ask", wallThresholdMode, wallThresholdValue, false);
-
-      badgeEl.textContent = `${foundWalls.length} wall${foundWalls.length === 1 ? "" : "s"}`;
-
-      const directionText = isShortPath
-        ? `SHORT Path (${entryPriceVal} → ${tpPriceVal}) • Buy Walls`
-        : `LONG Path (${entryPriceVal} → ${tpPriceVal}) • Sell Walls`;
-
-      const ruleText = wallThresholdMode === "USDT"
-        ? `>= ${formatMoney(wallThresholdValue)}`
-        : `>= ${formatQty(wallThresholdValue)} ${activeSymbol.replace("USDT", "")}`;
-
-      if (foundWalls.length === 0) {
-        boxEl.classList.add("clear-path");
-        titleEl.textContent = "✅ CLEAR PATH — NO WALL IN TP RANGE";
-        subEl.textContent = `${directionText} | ${ruleText} | 0 active walls.`;
-        listEl.innerHTML = `<div class="empty-msg">No floating wall above threshold between Entry and TP right now.</div>`;
-      } else {
-        const totalWallUsdt = foundWalls.reduce((acc, w) => acc + w.usdt, 0);
-        const totalWallQty = foundWalls.reduce((acc, w) => acc + w.qty, 0);
-        boxEl.classList.add("blocked-path");
-        titleEl.textContent = `⚠️ ${foundWalls.length} ACTIVE WALL${foundWalls.length > 1 ? "S" : ""} IN TP PATH`;
-        subEl.textContent = `${directionText} | ${ruleText} | Total: ${formatMoney(totalWallUsdt)} (${formatQty(totalWallQty)} coins)`;
-
-        listEl.innerHTML = foundWalls.map(w => `
-          <div class="wall-item ${w.sideClass}">
-            <div>
-              <strong>${w.side}</strong> &nbsp;|&nbsp; Price: <strong>$${w.priceStr}</strong>
-            </div>
-            <div style="display: flex; gap: 12px; color: var(--muted);">
-              <span>Qty: <strong style="color: var(--white);">${formatQty(w.qty)}</strong></span>
-              <span>USDT: <strong style="color: var(--white);">${formatMoney(w.usdt)}</strong></span>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
-
-    // Box 2: Entry -> Candle High (Short) / Candle Low (Long)
-    function renderCandleZoneChecker() {
-      const boxEl = document.getElementById("candleStatusBox");
-      const titleEl = document.getElementById("candleStatusTitle");
-      const subEl = document.getElementById("candleStatusSub");
-      const listEl = document.getElementById("candleWallList");
-      const badgeEl = document.getElementById("candleCountBadge");
-
-      boxEl.className = "wall-status-box";
-
-      if (candleEntryVal === null || candleExtremeVal === null || candleEntryVal === candleExtremeVal) {
-        badgeEl.textContent = "0 walls";
-        titleEl.textContent = "Enter Entry & Candle High / Low";
-        subEl.textContent = "Candle High > Entry checks Sell Walls (Short); Candle Low < Entry checks Buy Walls (Long).";
-        listEl.innerHTML = `<div class="empty-msg">Set Entry and Candle High/Low prices above to monitor walls.</div>`;
-        return;
-      }
-
-      const isShortCandle = candleExtremeVal > candleEntryVal;
-      const minPrice = Math.min(candleEntryVal, candleExtremeVal);
-      const maxPrice = Math.max(candleEntryVal, candleExtremeVal);
-
-      const foundWalls = isShortCandle
-        ? collectWallsInRange(asksMap, minPrice, maxPrice, "ASK (SELL WALL)", "ask", candleThresholdMode, candleThresholdValue, false)
-        : collectWallsInRange(bidsMap, minPrice, maxPrice, "BID (BUY WALL)", "bid", candleThresholdMode, candleThresholdValue, true);
-
-      badgeEl.textContent = `${foundWalls.length} wall${foundWalls.length === 1 ? "" : "s"}`;
-
-      const directionText = isShortCandle
-        ? `SHORT Zone (Entry ${candleEntryVal} → High ${candleExtremeVal}) • Sell Walls`
-        : `LONG Zone (Entry ${candleEntryVal} → Low ${candleExtremeVal}) • Buy Walls`;
-
-      const ruleText = candleThresholdMode === "USDT"
-        ? `>= ${formatMoney(candleThresholdValue)}`
-        : `>= ${formatQty(candleThresholdValue)} ${activeSymbol.replace("USDT", "")}`;
-
-      if (foundWalls.length === 0) {
-        boxEl.classList.add("blocked-path");
-        titleEl.textContent = `⚠️ 0 ACTIVE ${isShortCandle ? "SELL" : "BUY"} WALLS IN CANDLE ZONE`;
-        subEl.textContent = `${directionText} | ${ruleText} | No protecting wall detected.`;
-        listEl.innerHTML = `<div class="empty-msg">No floating ${isShortCandle ? "Sell" : "Buy"} wall above threshold in this candle range.</div>`;
-      } else {
-        const totalWallUsdt = foundWalls.reduce((acc, w) => acc + w.usdt, 0);
-        const totalWallQty = foundWalls.reduce((acc, w) => acc + w.qty, 0);
-        boxEl.classList.add("shield-active");
-        titleEl.textContent = `🛡️ ${foundWalls.length} ACTIVE ${isShortCandle ? "SELL" : "BUY"} WALL${foundWalls.length > 1 ? "S" : ""} IN CANDLE ZONE`;
-        subEl.textContent = `${directionText} | ${ruleText} | Total: ${formatMoney(totalWallUsdt)} (${formatQty(totalWallQty)} coins)`;
-
-        listEl.innerHTML = foundWalls.map(w => `
-          <div class="wall-item ${w.sideClass}">
-            <div>
-              <strong>${w.side}</strong> &nbsp;|&nbsp; Price: <strong>$${w.priceStr}</strong>
-            </div>
-            <div style="display: flex; gap: 12px; color: var(--muted);">
-              <span>Qty: <strong style="color: var(--white);">${formatQty(w.qty)}</strong></span>
-              <span>USDT: <strong style="color: var(--white);">${formatMoney(w.usdt)}</strong></span>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
-
-    // ==========================================
     // LIVE TRADES STREAM (@trade)
     // ==========================================
     function connectStream(symbol) {
@@ -1782,14 +1025,16 @@
           const size = parseFloat(data.q);
           if (Number.isNaN(price) || Number.isNaN(size)) return;
 
-          lastLivePrice = price;
+          const nowMs = Date.now();
+          checkCandleRotation(nowMs);
+
           const side = data.m ? "sell" : "buy";
           const usdt = price * size;
-          const ts = data.T || Date.now();
           const category = classifyTrade(size, usdt);
+          const tradeTs = data.T || nowMs;
 
           const tradeObj = {
-            time: formatTime(ts),
+            time: formatTime(tradeTs),
             price,
             priceStr: data.p,
             size,
@@ -1801,7 +1046,6 @@
           rawTrades.push(tradeObj);
           addTradeToAggregates(tradeObj);
           needsRender = true;
-          if (tradeMonitor.active) needsWallRender = true;
         } catch (err) {
           console.error("Parse error:", err);
         }
@@ -1821,7 +1065,7 @@
       };
     }
 
-    // Dominating Box based on USDT Volume (Retail + Whale BUY USDT vs SELL USDT)
+    // Dominating Box A: USDT Volume (Retail + Whale BUY USDT vs SELL USDT)
     function renderDominatingBox() {
       const totalBuyUsdt = summary.retail.buy.usdt + summary.whale.buy.usdt;
       const totalSellUsdt = summary.retail.sell.usdt + summary.whale.sell.usdt;
@@ -1867,11 +1111,54 @@
       }
     }
 
-    function renderDashboard() {
-      if (needsWallRender) {
-        needsWallRender = false;
-        renderWallCheckers();
+    // Dominating Box B: Order Count (Retail + Whale BUY Orders vs SELL Orders)
+    function renderOrderDominatingBox() {
+      const totalBuyOrders = summary.retail.buy.count + summary.whale.buy.count;
+      const totalSellOrders = summary.retail.sell.count + summary.whale.sell.count;
+      const totalBothOrders = totalBuyOrders + totalSellOrders;
+
+      document.getElementById("orderDomTotalBuy").textContent =
+        `${totalBuyOrders.toLocaleString()} (R: ${summary.retail.buy.count.toLocaleString()} + W: ${summary.whale.buy.count.toLocaleString()})`;
+      document.getElementById("orderDomTotalSell").textContent =
+        `${totalSellOrders.toLocaleString()} (R: ${summary.retail.sell.count.toLocaleString()} + W: ${summary.whale.sell.count.toLocaleString()})`;
+
+      const card = document.getElementById("orderDomCard");
+      const chip = document.getElementById("orderDomChip");
+      const winner = document.getElementById("orderDomWinner");
+      const diffEl = document.getElementById("orderDomDiff");
+
+      card.className = "dom-single-card";
+
+      if (totalBothOrders === 0) {
+        chip.textContent = "WAITING";
+        winner.textContent = "No Orders Yet";
+        diffEl.textContent = "0";
+        return;
       }
+
+      if (totalBuyOrders > totalSellOrders) {
+        const diff = totalBuyOrders - totalSellOrders;
+        const buyPct = ((totalBuyOrders / totalBothOrders) * 100).toFixed(1);
+        card.classList.add("buy-dom");
+        chip.textContent = `${buyPct}% BUY ORDERS`;
+        winner.textContent = "🟢 BUY ORDERS DOMINATING";
+        diffEl.textContent = `+${diff.toLocaleString()} BUY orders`;
+      } else if (totalSellOrders > totalBuyOrders) {
+        const diff = totalSellOrders - totalBuyOrders;
+        const sellPct = ((totalSellOrders / totalBothOrders) * 100).toFixed(1);
+        card.classList.add("sell-dom");
+        chip.textContent = `${sellPct}% SELL ORDERS`;
+        winner.textContent = "🔴 SELL ORDERS DOMINATING";
+        diffEl.textContent = `+${diff.toLocaleString()} SELL orders`;
+      } else {
+        chip.textContent = "50.0% / 50.0%";
+        winner.textContent = "⚖️ EQUAL ORDERS (BUY & SELL TIE)";
+        diffEl.textContent = "0 (Equal)";
+      }
+    }
+
+    function renderDashboard() {
+      checkCandleRotation(Date.now());
 
       if (!needsRender) return;
       needsRender = false;
@@ -1894,6 +1181,7 @@
       }
 
       renderDominatingBox();
+      renderOrderDominatingBox();
 
       document.getElementById("retailTotalBadge").textContent = `${rTotalCount.toLocaleString()} trades`;
       document.getElementById("rBuyCount").textContent = summary.retail.buy.count.toLocaleString();
@@ -1963,16 +1251,12 @@
       const parsedVal = parseFloat(threshInput.value);
       thresholdValue = Number.isNaN(parsedVal) || parsedVal < 0 ? 0 : parsedVal;
 
-      syncBox1ConfigFromInputs();
-      syncBox2ConfigFromInputs();
-
       const symbolChanged = nextSymbol !== activeSymbol;
 
       if (symbolChanged) {
-        lastLivePrice = null;
+        currentCandleStartMs = getCandleStartMs(Date.now());
         resetBoxesAndData();
         connectStream(nextSymbol);
-        connectDepthStream(nextSymbol);
       } else {
         recomputeAllFromRawTrades();
         renderDashboard();
@@ -1991,52 +1275,21 @@
       resetBoxesAndData();
     });
 
-    exportBtn.addEventListener("click", () => {
+    exportBtn.addEventListener("click", async () => {
       if (!rawTrades.length) {
         alert("Abhi export karne ke liye koi trade data nahi hai.");
         return;
       }
-
-      const headers = ["time", "symbol", "price", "qty", "side", "category", "usdt_value", "threshold_mode", "threshold_value"];
-      const rows = rawTrades.map(t => [
-        t.time,
-        activeSymbol,
-        t.priceStr,
-        t.size,
-        t.side,
-        t.category,
-        t.usdt.toFixed(2),
-        thresholdMode,
-        thresholdValue
-      ]);
-
-      const csvContent = [
-        headers.join(","),
-        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-      ].join("\n");
-
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const nowStr = new Date().toTimeString().split(" ")[0].replace(/:/g, "-");
-      link.href = url;
-      link.download = `${activeSymbol}_${thresholdMode}_${thresholdValue}_${nowStr}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      await saveTradesToCsv(rawTrades, currentCandleStartMs, false);
     });
 
     // Init (Idle until user enters pair and clicks Apply / Connect)
     updateThresholdLabelUI();
-    updateWallThresholdLabelUI();
-    updateCandleThresholdLabelUI();
-    updateTmThresholdLabelUI();
+    updateCsvTargetLabel();
+    currentCandleStartMs = getCandleStartMs(Date.now());
     needsRender = true;
-    needsWallRender = true;
     renderDashboard();
     setInterval(renderDashboard, 100);
   </script>
 </body>
 </html>
-<!-- latest version of Trade-Visualttionv1 lates updated is dominincae show with volume  -->
