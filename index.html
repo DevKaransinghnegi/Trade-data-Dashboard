@@ -1,501 +1,1325 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BTCUSDT Perpetual — Order Flow & Wall Tracker</title>
+  <title>Binance Futures Order Flow & Trade Wall Monitor (v2)</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #121722;
-      --panel-2: #182030;
-      --border: #253047;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --bid: #16c784;
-      --bid-dim: rgba(22, 199, 132, 0.16);
-      --ask: #ea3943;
-      --ask-dim: rgba(234, 57, 67, 0.16);
-      --pin: #f5b700;
-      --pin-dim: rgba(245, 183, 0, 0.16);
+      --black: #05080f;
+      --panel: #0b111e;
+      --panel-2: #10192b;
+      --border: #1d3254;
+      --border-bright: #2d528a;
+      --white: #ffffff;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --blue-soft: rgba(37, 99, 235, 0.14);
+
+      --buy: #16a34a;
+      --buy-bright: #22c55e;
+      --buy-bg: rgba(22, 163, 74, 0.14);
+      --buy-border: rgba(34, 197, 94, 0.45);
+
+      --sell: #dc2626;
+      --sell-bright: #ef4444;
+      --sell-bg: rgba(220, 38, 38, 0.14);
+      --sell-border: rgba(239, 68, 68, 0.45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background: var(--black);
+      color: var(--white);
+      padding: 18px;
+      line-height: 1.45;
     }
 
-    header {
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .symbol { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
-    .price-tag { font-size: 16px; font-weight: 700; color: var(--bid); }
-    .status { font-size: 12px; color: var(--muted); }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
-    .controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-    .controls input, .controls select, .controls button {
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
       background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-family: inherit;
-      font-size: 12px;
-    }
-    .controls button { cursor: pointer; font-weight: 600; }
-    .controls button:hover { border-color: var(--pin); }
-
-    .main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      min-height: 0;
+      border: 1px solid var(--border-bright);
+      color: var(--white);
     }
 
-    .chart-wrap {
-      position: relative;
-      border-right: 1px solid var(--border);
-      min-height: 0;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
     }
 
-    canvas { width: 100%; height: 100%; display: block; }
+    .dot.connecting { background: var(--blue-bright); }
+    .dot.live { background: var(--buy-bright); box-shadow: 0 0 8px var(--buy-bright); }
+    .dot.err { background: var(--sell-bright); }
 
-    .sidebar {
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      background: var(--panel);
-      min-height: 0;
+      gap: 4px;
     }
 
-    .section {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      overflow-y: auto;
-    }
-    .section.walls { max-height: 48%; }
-    .section.prints { flex: 1; }
-
-    .section-title {
-      font-size: 11px;
+    .field label {
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
+      font-weight: 600;
     }
 
-    .wall-item {
-      display: grid;
-      grid-template-columns: 46px 1fr auto auto;
-      gap: 8px;
+    input, select {
+      background: var(--black);
+      color: var(--white);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    input.pair-input { width: 155px; text-transform: uppercase; font-weight: 600; }
+    input.thresh-input { width: 115px; font-weight: 600; }
+    input.price-range-input { width: 120px; font-weight: 600; }
+
+    .btn {
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--blue); color: var(--white); border: 1px solid var(--blue-bright); }
+    .btn-export { background: var(--panel-2); color: var(--white); border: 1px solid var(--border-bright); }
+    .btn-clear { background: var(--black); color: var(--white); border: 1px solid var(--blue); }
+    .btn:hover { opacity: 0.92; }
+
+    .auto-save-toggle {
+      display: inline-flex;
       align-items: center;
-      padding: 6px 8px;
-      margin-bottom: 6px;
-      border-radius: 6px;
+      gap: 6px;
       background: var(--panel-2);
-      border: 1px solid transparent;
-      font-size: 12px;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--white);
+      cursor: pointer;
+      user-select: none;
     }
-    .wall-item.pinned { border-color: rgba(245, 183, 0, 0.45); }
-    .side-bid { color: var(--bid); font-weight: 700; }
-    .side-ask { color: var(--ask); font-weight: 700; }
-    .dur { color: var(--pin); font-weight: 600; }
 
-    .print-row {
+    .auto-save-toggle input[type="checkbox"] {
+      accent-color: var(--buy-bright);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .active-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--white);
+    }
+
+    .active-bar strong { color: #93c5fd; }
+
+    .dom-grid, .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1120px) {
+      .dom-grid, .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .dom-single-card, .section-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .dom-single-card.buy-dom { background: var(--buy-bg); border-color: var(--buy-border); }
+    .dom-single-card.sell-dom { background: var(--sell-bg); border-color: var(--sell-border); }
+
+    .dom-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .dom-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .dom-chip, .badge-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border-bright);
+      color: var(--white);
+    }
+
+    .dom-winner { font-size: 1.2rem; font-weight: 800; color: var(--white); margin-bottom: 8px; }
+    .dom-single-card.buy-dom .dom-winner { color: var(--buy-bright); }
+    .dom-single-card.sell-dom .dom-winner { color: var(--sell-bright); }
+
+    .dom-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--white);
+    }
+
+    .dom-stats span { color: var(--muted); }
+
+    .section-header {
       display: flex;
       justify-content: space-between;
-      font-size: 11.5px;
-      padding: 4px 6px;
-      border-bottom: 1px solid rgba(37, 48, 71, 0.5);
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
-    .print-buy { color: var(--bid); }
-    .print-sell { color: var(--ask); }
 
-    @media (max-width: 900px) {
-      .main { grid-template-columns: 1fr; grid-template-rows: 60vh 1fr; }
-      body { overflow: auto; height: auto; }
+    .section-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--white); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sum-box { border-radius: 10px; padding: 11px 12px; border: 1px solid var(--border); }
+    .sum-box.buy { background: var(--buy-bg); border-color: var(--buy-border); }
+    .sum-box.sell { background: var(--sell-bg); border-color: var(--sell-border); }
+
+    .sum-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--white); }
+    .sum-box.buy .sum-title { color: var(--buy-bright); }
+    .sum-box.sell .sum-title { color: var(--sell-bright); }
+
+    .sum-line {
+      font-size: 0.82rem;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .sum-line span:first-child { color: var(--muted); }
+
+    .sub-title {
+      font-size: 0.8rem;
+      color: #93c5fd;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .boxes-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .trade-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.83rem;
+    }
+
+    .trade-box.buy { border-left-color: var(--buy-bright); }
+    .trade-box.sell { border-left-color: var(--sell-bright); }
+    .trade-box.whale-box { background: var(--blue-soft); border-color: var(--border-bright); }
+    .trade-box.whale-box.buy { border-left-color: var(--buy-bright); }
+    .trade-box.whale-box.sell { border-left-color: var(--sell-bright); }
+
+    .box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .side-tag.buy { color: var(--buy-bright); }
+    .side-tag.sell { color: var(--sell-bright); }
+
+    .box-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .box-metrics b { color: var(--white); font-weight: 600; }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 14px;
+      text-align: center;
+      background: var(--black);
+      border: 1px dashed var(--border-bright);
+      border-radius: 8px;
+    }
+
+    .range-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .wall-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid var(--blue-bright);
+      color: #bfdbfe;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="symbol">BTCUSDT PERP</span>
-      <span id="lastPrice" class="price-tag">--</span>
-      <span id="connStatus" class="status">Connecting...</span>
-    </div>
-    <div class="controls">
-      <label>
-        Top Walls:
-        <select id="topCount">
-          <option value="3">Top 3</option>
-          <option value="5" selected>Top 5</option>
-          <option value="8">Top 8</option>
-        </select>
-      </label>
-      <label>
-        Min Qty (BTC):
-        <input id="minQty" type="number" step="0.1" min="0" value="0" style="width:72px" />
-      </label>
-      <label>
-        Tick Bucket ($):
-        <select id="bucketSize">
-          <option value="1">1</option>
-          <option value="5" selected>5</option>
-          <option value="10">10</option>
-          <option value="25">25</option>
-        </select>
-      </label>
-      <button id="resetPinsBtn">Reset Pins</button>
-    </div>
-  </header>
+  <div class="container">
+    <div class="header">
+      <div class="title-group">
+        <h1>
+          Binance Futures Order Flow &amp; Wall Board
+          <span class="status-pill">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">Idle — Enter Pair &amp; Apply</span>
+          </span>
+        </h1>
+      </div>
 
-  <div class="main">
-    <div class="chart-wrap">
-      <canvas id="flowCanvas"></canvas>
+      <div class="controls">
+        <div class="field">
+          <label for="pairInput">Futures Pair</label>
+          <input id="pairInput" class="pair-input" type="text" value="BTCUSDT" placeholder="e.g. BTCUSDT" />
+        </div>
+
+        <div class="field">
+          <label for="modeSelect">Threshold Type</label>
+          <select id="modeSelect">
+            <option value="USDT" selected>USDT Amount ($)</option>
+            <option value="QTY">Quantity (Coin)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="threshLabel" for="threshInput">Min USDT ($)</label>
+          <input id="threshInput" class="thresh-input" type="number" step="any" min="0" value="1000" />
+        </div>
+
+        <label class="auto-save-toggle" title="Automatically append CSV on 1H candle close">
+          <input id="autoSaveCsvCheckbox" type="checkbox" checked />
+          Auto-Save CSV on Close
+        </label>
+
+        <button id="linkCsvBtn" class="btn btn-export" type="button">Link Target CSV</button>
+        <button id="applyBtn" class="btn btn-primary" type="button">Apply / Connect</button>
+        <button id="exportBtn" class="btn btn-export" type="button">Download Trades CSV</button>
+        <button id="clearBtn" class="btn btn-clear" type="button">Reset Data</button>
+      </div>
     </div>
-    <aside class="sidebar">
-      <div class="section walls">
-        <div class="section-title">
-          <span>Pinned Walls (Duration)</span>
-          <span id="wallCount">0</span>
-        </div>
-        <div id="wallsList"></div>
+
+    <div class="active-bar">
+      <div>
+        Pair: <strong id="activePairLabel">NOT SET</strong> &nbsp;|&nbsp;
+        Current Price: <strong id="currentPriceLabel">-</strong> &nbsp;|&nbsp;
+        Whale Rule: <strong id="activeRuleLabel">USDT &ge; $1,000.00</strong> &nbsp;|&nbsp;
+        1H Candle (:30 Cycle): <strong id="candleWindowLabel">--:-- - --:--</strong> &nbsp;|&nbsp;
+        Closes In: <strong id="candleCountdownLabel">--:--</strong> &nbsp;|&nbsp;
+        CSV Target: <strong id="csvTargetLabel">Not Linked</strong> &nbsp;|&nbsp;
+        Total Trades: <strong id="totalTradesLabel">0</strong>
       </div>
-      <div class="section prints">
-        <div class="section-title">
-          <span>Live Prints & Absorption</span>
-          <span>BTC</span>
-        </div>
-        <div id="printsList"></div>
+      <div>
+        <span id="lastUpdateLabel" style="color: var(--white); font-size: 0.8rem;">
+          Enter a Futures Pair above and click Apply / Connect.
+        </span>
       </div>
-    </aside>
+    </div>
+
+    <!-- FEATURE 2: Tape Categorization Boxes (Current Price Match vs Other/Previous Price) -->
+    <div class="grid-main">
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Tape Box 1: Current Price Trades (Exact Match)</h2>
+          <span id="currTapeBadge" class="badge-count">0 trades</span>
+        </div>
+        <div class="summary-grid">
+          <div class="sum-box buy">
+            <div class="sum-title">Long / Buy @ Current Price</div>
+            <div class="sum-line"><span>Orders:</span><strong id="currLongCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="currLongVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="currLongUsdt">$0.00</strong></div>
+          </div>
+          <div class="sum-box sell">
+            <div class="sum-title">Short / Sell @ Current Price</div>
+            <div class="sum-line"><span>Orders:</span><strong id="currShortCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="currShortVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="currShortUsdt">$0.00</strong></div>
+          </div>
+        </div>
+        <div class="sub-title">Recent Trades Matching Current Price</div>
+        <div id="currTapeList" class="boxes-list">
+          <div class="empty-msg">Waiting for trades matching current price...</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Tape Box 2: Previous / Other Price Trades (Non-Match)</h2>
+          <span id="otherTapeBadge" class="badge-count">0 trades</span>
+        </div>
+        <div class="summary-grid">
+          <div class="sum-box buy">
+            <div class="sum-title">Long / Buy @ Other Price</div>
+            <div class="sum-line"><span>Orders:</span><strong id="otherLongCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="otherLongVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="otherLongUsdt">$0.00</strong></div>
+          </div>
+          <div class="sum-box sell">
+            <div class="sum-title">Short / Sell @ Other Price</div>
+            <div class="sum-line"><span>Orders:</span><strong id="otherShortCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="otherShortVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="otherShortUsdt">$0.00</strong></div>
+          </div>
+        </div>
+        <div class="sub-title">Recent Trades on Other / Previous Prices</div>
+        <div id="otherTapeList" class="boxes-list">
+          <div class="empty-msg">Waiting for trades on other prices...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE 1: Range Order Book & Sell/Buy Wall Inspector -->
+    <div class="section-card" style="margin-bottom: 16px;">
+      <div class="section-header">
+        <h2>Range Order Book &amp; Wall Inspector (Between Two Prices)</h2>
+        <span id="rangeStatusBadge" class="badge-count">Depth Limit: Top 1000 Levels</span>
+      </div>
+
+      <div class="range-toolbar">
+        <div class="field">
+          <label for="rangePriceA">Price Boundary A</label>
+          <input id="rangePriceA" class="price-range-input" type="number" step="any" placeholder="e.g. 47700" />
+        </div>
+        <div class="field">
+          <label for="rangePriceB">Price Boundary B</label>
+          <input id="rangePriceB" class="price-range-input" type="number" step="any" placeholder="e.g. 47863" />
+        </div>
+        <div class="field">
+          <label for="wallMultInput">Big Wall Multiple</label>
+          <input id="wallMultInput" class="thresh-input" type="number" step="0.5" min="1" value="3" />
+        </div>
+        <button id="applyRangeBtn" class="btn btn-primary" type="button">Scan Range</button>
+        <button id="clearRangeBtn" class="btn btn-clear" type="button">Clear Range</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-box sell">
+          <div class="sum-title">Sell Walls / Asks in Range</div>
+          <div class="sum-line"><span>Active Range:</span><strong id="activeRangeLabel">Not Set</strong></div>
+          <div class="sum-line"><span>Levels Found:</span><strong id="rangeAskLevelsCount">0</strong></div>
+          <div class="sum-line"><span>Total Sell Qty in Range:</span><strong id="rangeAskTotalQty">0.0000</strong></div>
+        </div>
+        <div class="sum-box buy">
+          <div class="sum-title">Buy Walls / Bids in Range</div>
+          <div class="sum-line"><span>Biggest Sell Wall:</span><strong id="biggestSellWallLabel">-</strong></div>
+          <div class="sum-line"><span>Levels Found:</span><strong id="rangeBidLevelsCount">0</strong></div>
+          <div class="sum-line"><span>Total Buy Qty in Range:</span><strong id="rangeBidTotalQty">0.0000</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-main" style="margin-bottom: 0;">
+        <div>
+          <div class="sub-title">Sell Orders / Sell Walls Inside Range (High to Low)</div>
+          <div id="rangeSellList" class="boxes-list">
+            <div class="empty-msg">Enter two price values and click Scan Range.</div>
+          </div>
+        </div>
+        <div>
+          <div class="sub-title">Buy Orders / Buy Walls Inside Range (High to Low)</div>
+          <div id="rangeBuyList" class="boxes-list">
+            <div class="empty-msg">Enter two price values and click Scan Range.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dominating Boxes -->
+    <div class="dom-grid">
+      <div id="domSingleCard" class="dom-single-card">
+        <div class="dom-top">
+          <span class="dom-label">Dominating Flow (Retail + Whale BUY USDT vs SELL USDT)</span>
+          <span id="domChip" class="dom-chip">WAITING</span>
+        </div>
+        <div id="domWinner" class="dom-winner">No Volume Yet</div>
+        <div class="dom-stats">
+          <div><span>Total BUY Volume:</span> <strong id="domTotalBuy">$0.00</strong></div>
+          <div><span>Total SELL Volume:</span> <strong id="domTotalSell">$0.00</strong></div>
+          <div><span>Volume Difference:</span> <strong id="domDiff">$0.00</strong></div>
+        </div>
+      </div>
+
+      <div id="orderDomCard" class="dom-single-card">
+        <div class="dom-top">
+          <span class="dom-label">Dominating Orders (Retail + Whale BUY Orders vs SELL Orders)</span>
+          <span id="orderDomChip" class="dom-chip">WAITING</span>
+        </div>
+        <div id="orderDomWinner" class="dom-winner">No Orders Yet</div>
+        <div class="dom-stats">
+          <div><span>Total BUY Orders:</span> <strong id="orderDomTotalBuy">0</strong></div>
+          <div><span>Total SELL Orders:</span> <strong id="orderDomTotalSell">0</strong></div>
+          <div><span>Order Difference:</span> <strong id="orderDomDiff">0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Retailer & Whale Sections -->
+    <div class="grid-main">
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Retailer Section</h2>
+          <span id="retailTotalBadge" class="badge-count">0 trades</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sum-box buy">
+            <div class="sum-title">Retail BUY Total</div>
+            <div class="sum-line"><span>Orders:</span><strong id="rBuyCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="rBuyVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="rBuyUsdt">$0.00</strong></div>
+          </div>
+
+          <div class="sum-box sell">
+            <div class="sum-title">Retail SELL Total</div>
+            <div class="sum-line"><span>Orders:</span><strong id="rSellCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="rSellVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="rSellUsdt">$0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="sub-title">Retailer Price-wise Breakdown</div>
+        <div id="retailBoxes" class="boxes-list">
+          <div class="empty-msg">Connect a pair above to see live retailer trades.</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Whale Section</h2>
+          <span id="whaleTotalBadge" class="badge-count">0 trades</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sum-box buy">
+            <div class="sum-title">Whale BUY Total</div>
+            <div class="sum-line"><span>Orders:</span><strong id="wBuyCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="wBuyVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="wBuyUsdt">$0.00</strong></div>
+          </div>
+
+          <div class="sum-box sell">
+            <div class="sum-title">Whale SELL Total</div>
+            <div class="sum-line"><span>Orders:</span><strong id="wSellCount">0</strong></div>
+            <div class="sum-line"><span>Volume:</span><strong id="wSellVol">0.0000</strong></div>
+            <div class="sum-line"><span>USDT Value:</span><strong id="wSellUsdt">$0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="sub-title">Whale Price-wise Breakdown</div>
+        <div id="whaleBoxes" class="boxes-list">
+          <div class="empty-msg">Connect a pair above to see live whale trades.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const SYMBOL = "btcusdt";
-    const WS_URL = `wss://fstream.binance.com/stream?streams=${SYMBOL}@depth20@100ms/${SYMBOL}@aggTrade`;
+    const HOUR_MS = 60 * 60 * 1000;
+    const MAX_RENDER_BOXES = 120;
+    const MAX_TAPE_FEED = 80;
 
-    const canvas = document.getElementById("flowCanvas");
-    const ctx = canvas.getContext("2d");
+    let ws = null;
+    let depthWs = null;
+    let activeSymbol = "";
+    let currentPrice = null;
+    let thresholdMode = "USDT";
+    let thresholdValue = 1000;
 
-    const state = {
-      bids: new Map(), // price -> qty
-      asks: new Map(), // price -> qty
-      lastPrice: null,
-      priceHistory: [], // { t, price }
-      prints: [], // { t, price, qty, isBuyerMaker, absorbed }
-      // key: "BID:price" | "ASK:price" -> { side, price, qty, firstSeen, lastSeen, absorbedQty }
-      tracked: new Map(),
-      pinnedKeys: new Set(),
-      ws: null
-    };
+    // Order book state (priceStr -> qtyFloat)
+    let bidsMap = new Map();
+    let asksMap = new Map();
+    let rangeLow = null;
+    let rangeHigh = null;
+    let wallMultiplier = 3;
 
-    function bucketPrice(price, bucket) {
-      return Math.round(price / bucket) * bucket;
-    }
+    // Tape categorization state (trade_price == currentPrice vs != currentPrice)
+    let tapeStats = createEmptyTapeStats();
+    let currPriceTradesFeed = [];
+    let otherPriceTradesFeed = [];
 
-    function aggregateLevels(rawLevels, bucket) {
-      const agg = new Map();
-      for (const [pStr, qStr] of rawLevels || []) {
-        const p = bucketPrice(parseFloat(pStr), bucket);
-        const q = parseFloat(qStr);
-        if (q > 0) {
-          agg.set(p, (agg.get(p) || 0) + q);
-        }
-      }
-      return agg;
-    }
+    let currentCandleStartMs = getCandleStartMs(Date.now());
+    let isRotatingCandle = false;
 
-    function updateWallsAndPins() {
-      const now = Date.now();
-      const bucket = parseFloat(document.getElementById("bucketSize").value);
-      const minQty = parseFloat(document.getElementById("minQty").value) || 0;
-      const topN = parseInt(document.getElementById("topCount").value, 10);
+    let csvFileHandle = null;
+    let csvHeaderWritten = false;
 
-      const candidates = [];
+    let rawTrades = [];
+    let summary = createEmptySummary();
+    let boxesMap = new Map();
+    let needsRender = false;
 
-      const processSide = (side, map) => {
-        for (const [price, qty] of map.entries()) {
-          if (qty < minQty) continue;
-          const key = `${side}:${price}`;
-          if (!state.tracked.has(key)) {
-            state.tracked.set(key, {
-              key,
-              side,
-              price,
-              qty,
-              firstSeen: now,
-              lastSeen: now,
-              absorbedQty: 0
-            });
-          } else {
-            const item = state.tracked.get(key);
-            if (qty < item.qty) {
-              item.absorbedQty += (item.qty - qty);
-            }
-            item.qty = qty;
-            item.lastSeen = now;
-          }
-          candidates.push(state.tracked.get(key));
+    const CSV_HEADERS = [
+      "date", "candle_window", "time", "symbol", "price", "qty",
+      "side", "category", "usdt_value", "threshold_mode", "threshold_value"
+    ];
+
+    function createEmptyTapeStats() {
+      return {
+        current: {
+          long: { count: 0, vol: 0, usdt: 0 },
+          short: { count: 0, vol: 0, usdt: 0 }
+        },
+        other: {
+          long: { count: 0, vol: 0, usdt: 0 },
+          short: { count: 0, vol: 0, usdt: 0 }
         }
       };
+    }
 
-      processSide("BID", state.bids);
-      processSide("ASK", state.asks);
+    function createEmptySummary() {
+      return {
+        retail: { buy: { count: 0, vol: 0, usdt: 0 }, sell: { count: 0, vol: 0, usdt: 0 } },
+        whale: { buy: { count: 0, vol: 0, usdt: 0 }, sell: { count: 0, vol: 0, usdt: 0 } }
+      };
+    }
 
-      // जो लेवल गायब हो गए हैं उन्हें हटाएं
-      for (const [key, item] of state.tracked.entries()) {
-        if (now - item.lastSeen > 800) {
-          state.tracked.delete(key);
-          state.pinnedKeys.delete(key);
-        }
+    function getCandleStartMs(timestampMs) {
+      const d = new Date(timestampMs);
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), 30, 0, 0);
+      if (d.getMinutes() < 30) start.setHours(start.getHours() - 1);
+      return start.getTime();
+    }
+
+    function formatClockHM(ms) {
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function formatCountdown(remainingMs) {
+      const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function formatMoney(num) {
+      return "$" + Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatQty(num) {
+      const n = Number(num || 0);
+      if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      if (n >= 1) return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+      return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+    }
+
+    function formatTime(ms) {
+      return new Date(ms).toTimeString().split(" ")[0];
+    }
+
+    function setStatus(state, text) {
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      dot.className = "dot" + (state === "live" ? " live" : state === "connecting" ? " connecting" : state === "err" ? " err" : "");
+      statusText.textContent = text;
+    }
+
+    function classifyTrade(size, usdtVal) {
+      return thresholdMode === "USDT" ? (usdtVal >= thresholdValue ? "Whale" : "Retail") : (size >= thresholdValue ? "Whale" : "Retail");
+    }
+
+    function addTradeToAggregates(t) {
+      const catKey = t.category === "Whale" ? "whale" : "retail";
+      const sideBucket = summary[catKey][t.side];
+      sideBucket.count += 1;
+      sideBucket.vol += t.size;
+      sideBucket.usdt += t.usdt;
+
+      const boxKey = `${t.priceStr}_${t.side}_${t.category}`;
+      let box = boxesMap.get(boxKey);
+      if (!box) {
+        box = { price: t.price, priceStr: t.priceStr, side: t.side, category: t.category, count: 0, vol: 0, usdt: 0 };
+        boxesMap.set(boxKey, box);
+      }
+      box.count += 1;
+      box.vol += t.size;
+      box.usdt += t.usdt;
+    }
+
+    // FEATURE 2: Categorize trade by exact price match against currentPrice
+    function categorizeTapeTrade(tradeObj) {
+      const isMatch = currentPrice !== null && Number(tradeObj.price) === Number(currentPrice);
+      const bucketGroup = isMatch ? tapeStats.current : tapeStats.other;
+      const sideKey = tradeObj.side === "buy" ? "long" : "short";
+
+      bucketGroup[sideKey].count += 1;
+      bucketGroup[sideKey].vol += tradeObj.size;
+      bucketGroup[sideKey].usdt += tradeObj.usdt;
+
+      const feedEntry = { ...tradeObj, isMatch };
+      if (isMatch) {
+        currPriceTradesFeed.unshift(feedEntry);
+        if (currPriceTradesFeed.length > MAX_TAPE_FEED) currPriceTradesFeed.pop();
+      } else {
+        otherPriceTradesFeed.unshift(feedEntry);
+        if (otherPriceTradesFeed.length > MAX_TAPE_FEED) otherPriceTradesFeed.pop();
+      }
+    }
+
+    // FEATURE 1: Load depth snapshot + live diff stream for range filtering
+    async function loadOrderBookDepth(symbol) {
+      bidsMap.clear();
+      asksMap.clear();
+
+      if (depthWs) {
+        depthWs.onclose = null;
+        depthWs.close();
+        depthWs = null;
       }
 
-      // सबसे बड़ी क्वांटिटी वाले टॉप लेवल्स को पिन करें
-      candidates.sort((a, b) => b.qty - a.qty);
-      const nextPins = new Set(candidates.slice(0, topN).map(c => c.key));
-      state.pinnedKeys = nextPins;
-
-      renderSidebar(now);
-    }
-
-    function formatDuration(ms) {
-      const sec = Math.floor(ms / 1000);
-      if (sec < 60) return `${sec}s`;
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}m ${s}s`;
-    }
-
-    function renderSidebar(now) {
-      const wallsList = document.getElementById("wallsList");
-      const pinnedItems = Array.from(state.pinnedKeys)
-        .map(k => state.tracked.get(k))
-        .filter(Boolean)
-        .sort((a, b) => b.price - a.price);
-
-      document.getElementById("wallCount").textContent = pinnedItems.length;
-      wallsList.innerHTML = pinnedItems.map(w => `
-        <div class="wall-item pinned">
-          <span class="${w.side === "BID" ? "side-bid" : "side-ask"}">${w.side}</span>
-          <span>$${w.price.toLocaleString()}</span>
-          <span>${w.qty.toFixed(2)} BTC</span>
-          <span class="dur">${formatDuration(now - w.firstSeen)}</span>
-        </div>
-      `).join("");
-
-      const printsList = document.getElementById("printsList");
-      printsList.innerHTML = state.prints.slice(0, 35).map(p => {
-        const cls = p.isBuyerMaker ? "print-sell" : "print-buy";
-        const tag = p.isBuyerMaker ? "SELL" : "BUY";
-        const absTag = p.absorbed ? " • ABS" : "";
-        return `
-          <div class="print-row">
-            <span class="${cls}">${tag} ${p.qty.toFixed(3)}</span>
-            <span>$${p.price.toFixed(1)}</span>
-            <span style="color:var(--pin)">${absTag}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function drawChart() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-      }
-
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (!state.lastPrice) return;
-
-      const centerPrice = state.lastPrice;
-      const span = Math.max(250, centerPrice * 0.004);
-      const minP = centerPrice - span;
-      const maxP = centerPrice + span;
-
-      const priceToY = (p) => h - ((p - minP) / (maxP - minP)) * h;
-      const bookAreaWidth = w * 0.24;
-      const chartAreaWidth = w - bookAreaWidth;
-
-      // 1. ऑर्डर बुक डेप्थ बार + पिन वॉल बॉक्स
-      const maxQty = Math.max(
-        1,
-        ...Array.from(state.bids.values()),
-        ...Array.from(state.asks.values())
-      );
-
-      const drawBookSide = (map, colorFill, side) => {
-        for (const [price, qty] of map.entries()) {
-          if (price < minP || price > maxP) continue;
-          const y = priceToY(price);
-          const barW = Math.min(bookAreaWidth - 10, (qty / maxQty) * (bookAreaWidth - 20));
-          const isPinned = state.pinnedKeys.has(`${side}:${price}`);
-          const item = state.tracked.get(`${side}:${price}`);
-
-          ctx.fillStyle = colorFill;
-          ctx.fillRect(chartAreaWidth, y - 4 * dpr, barW, 8 * dpr);
-
-          // चार्ट के ऊपर होरिज़ॉन्टल रेस्टिंग वॉल लाइन
-          if (isPinned) {
-            ctx.save();
-            ctx.strokeStyle = "rgba(245, 183, 0, 0.75)";
-            ctx.lineWidth = 1.5 * dpr;
-            ctx.setLineDash([6 * dpr, 4 * dpr]);
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(chartAreaWidth, y);
-            ctx.stroke();
-            ctx.restore();
-
-            // पिन बैज (प्राइस + क्वांटिटी + ड्यूरेशन)
-            const durText = item ? formatDuration(Date.now() - item.firstSeen) : "";
-            const label = `PIN ${side} ${price} | ${qty.toFixed(2)} BTC (${durText})`;
-            ctx.fillStyle = "rgba(18, 23, 34, 0.9)";
-            ctx.fillRect(10 * dpr, y - 10 * dpr, 240 * dpr, 18 * dpr);
-            ctx.strokeStyle = "#f5b700";
-            ctx.lineWidth = 1 * dpr;
-            ctx.strokeRect(10 * dpr, y - 10 * dpr, 240 * dpr, 18 * dpr);
-
-            ctx.fillStyle = "#f5b700";
-            ctx.font = `${11 * dpr}px monospace`;
-            ctx.fillText(label, 16 * dpr, y + 3 * dpr);
+      try {
+        const res = await fetch(`https://fapi.binance.com/fapi/v1/depth?symbol=${symbol}&limit=1000`);
+        if (res.ok) {
+          const snap = await res.json();
+          for (const [p, q] of (snap.bids || [])) {
+            const qty = parseFloat(q);
+            if (qty > 0) bidsMap.set(String(parseFloat(p)), qty);
+          }
+          for (const [p, q] of (snap.asks || [])) {
+            const qty = parseFloat(q);
+            if (qty > 0) asksMap.set(String(parseFloat(p)), qty);
           }
         }
+      } catch (err) {
+        console.warn("Depth REST snapshot fallback:", err);
+      }
+
+      depthWs = new WebSocket(`wss://fstream.binance.com/ws/${symbol.toLowerCase()}@depth@100ms`);
+      depthWs.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          for (const [p, q] of (msg.b || [])) {
+            const priceKey = String(parseFloat(p));
+            const qty = parseFloat(q);
+            if (qty <= 0) bidsMap.delete(priceKey);
+            else bidsMap.set(priceKey, qty);
+          }
+          for (const [p, q] of (msg.a || [])) {
+            const priceKey = String(parseFloat(p));
+            const qty = parseFloat(q);
+            if (qty <= 0) asksMap.delete(priceKey);
+            else asksMap.set(priceKey, qty);
+          }
+          if (rangeLow !== null && rangeHigh !== null) {
+            needsRender = true;
+          }
+        } catch (e) {}
       };
-
-      drawBookSide(state.bids, "rgba(22, 199, 132, 0.35)", "BID");
-      drawBookSide(state.asks, "rgba(234, 57, 67, 0.35)", "ASK");
-
-      // 2. प्राइस लाइन
-      if (state.priceHistory.length > 1) {
-        ctx.strokeStyle = "#e6edf7";
-        ctx.lineWidth = 2 * dpr;
-        ctx.beginPath();
-        state.priceHistory.forEach((pt, idx) => {
-          const x = (idx / Math.max(1, state.priceHistory.length - 1)) * (chartAreaWidth - 30 * dpr);
-          const y = priceToY(pt.price);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      }
-
-      // 3. लाइव प्रिंट्स (बबल / डॉट)
-      const now = Date.now();
-      for (const pr of state.prints) {
-        if (pr.price < minP || pr.price > maxP) continue;
-        const ageSec = (now - pr.t) / 1000;
-        if (ageSec > 25) continue;
-        const x = (chartAreaWidth - 30 * dpr) - (ageSec / 25) * (chartAreaWidth * 0.7);
-        const y = priceToY(pr.price);
-        const r = Math.min(18 * dpr, Math.max(3 * dpr, Math.sqrt(pr.qty) * 5 * dpr));
-
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = pr.isBuyerMaker ? "rgba(234, 57, 67, 0.55)" : "rgba(22, 199, 132, 0.55)";
-        ctx.fill();
-        if (pr.absorbed) {
-          ctx.strokeStyle = "#f5b700";
-          ctx.lineWidth = 2 * dpr;
-          ctx.stroke();
-        }
-      }
-
-      requestAnimationFrame(drawChart);
     }
 
-    function connect() {
-      const statusEl = document.getElementById("connStatus");
-      statusEl.textContent = "Connecting...";
-      const ws = new WebSocket(WS_URL);
-      state.ws = ws;
+    function getRangeOrders(mapObj, low, high, mult) {
+      const items = [];
+      for (const [pStr, qty] of mapObj.entries()) {
+        const price = parseFloat(pStr);
+        if (!Number.isNaN(price) && price >= low && price <= high && qty > 0) {
+          items.push({ price, qty, usdt: price * qty });
+        }
+      }
+      items.sort((a, b) => b.price - a.price);
+      const totalQty = items.reduce((acc, x) => acc + x.qty, 0);
+      const avgQty = items.length ? totalQty / items.length : 0;
+      const thresholdQty = avgQty * mult;
 
-      ws.onopen = () => {
-        statusEl.textContent = "Live (Binance Futures)";
-        statusEl.style.color = "#16c784";
-      };
+      let biggest = null;
+      for (const it of items) {
+        it.isBigWall = items.length > 0 && it.qty >= thresholdQty && it.qty > 0;
+        if (!biggest || it.qty > biggest.qty) biggest = it;
+      }
+      return { items, totalQty, biggest };
+    }
+
+    function connectStream(symbol) {
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+        ws = null;
+      }
+
+      const cleanSymbol = symbol.trim().toUpperCase();
+      if (!cleanSymbol) return;
+
+      activeSymbol = cleanSymbol;
+      document.getElementById("activePairLabel").textContent = activeSymbol;
+      setStatus("connecting", `Connecting ${activeSymbol}...`);
+      loadOrderBookDepth(activeSymbol);
+
+      const url = `wss://fstream.binance.com/ws/${activeSymbol.toLowerCase()}@trade`;
+      ws = new WebSocket(url);
+
+      ws.onopen = () => setStatus("live", `LIVE • ${activeSymbol}`);
 
       ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
-        const stream = msg.stream || "";
-        const data = msg.data;
-        const bucket = parseFloat(document.getElementById("bucketSize").value);
-
-        if (stream.includes("@depth")) {
-          state.bids = aggregateLevels(data.b, bucket);
-          state.asks = aggregateLevels(data.a, bucket);
-          updateWallsAndPins();
-        } else if (stream.includes("@aggTrade")) {
+        try {
+          const data = JSON.parse(event.data);
           const price = parseFloat(data.p);
-          const qty = parseFloat(data.q);
-          const isBuyerMaker = Boolean(data.m); // true = aggressive sell hitting bid
-          const bPrice = bucketPrice(price, bucket);
+          const size = parseFloat(data.q);
+          if (Number.isNaN(price) || Number.isNaN(size)) return;
 
-          state.lastPrice = price;
-          state.priceHistory.push({ t: Date.now(), price });
-          if (state.priceHistory.length > 250) state.priceHistory.shift();
+          const nowMs = Date.now();
+          checkCandleRotation(nowMs);
 
-          const targetKey = isBuyerMaker ? `BID:${bPrice}` : `ASK:${bPrice}`;
-          const wall = state.tracked.get(targetKey);
-          const absorbed = Boolean(wall && state.pinnedKeys.has(targetKey) && qty >= 0.25);
+          // Update current price from incoming trade price
+          currentPrice = price;
+          document.getElementById("currentPriceLabel").textContent = price.toLocaleString("en-US", { maximumFractionDigits: 8 });
 
-          state.prints.unshift({
-            t: Date.now(),
+          const side = data.m ? "sell" : "buy";
+          const usdt = price * size;
+          const category = classifyTrade(size, usdt);
+          const tradeTs = data.T || nowMs;
+
+          const tradeObj = {
+            time: formatTime(tradeTs),
             price,
-            qty,
-            isBuyerMaker,
-            absorbed
-          });
-          if (state.prints.length > 120) state.prints.pop();
+            priceStr: data.p,
+            size,
+            side,
+            usdt,
+            category
+          };
 
-          const priceEl = document.getElementById("lastPrice");
-          priceEl.textContent = `$${price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
-          priceEl.style.color = isBuyerMaker ? "#ea3943" : "#16c784";
+          rawTrades.push(tradeObj);
+          addTradeToAggregates(tradeObj);
+          categorizeTapeTrade(tradeObj);
+          needsRender = true;
+        } catch (err) {
+          console.error("Parse error:", err);
         }
       };
 
+      ws.onerror = () => setStatus("err", "Connection Error");
       ws.onclose = () => {
-        statusEl.textContent = "Disconnected — Reconnecting...";
-        statusEl.style.color = "#f5b700";
-        setTimeout(connect, 2000);
-      };
-
-      ws.onerror = () => {
-        ws.close();
+        setStatus("connecting", `Reconnecting ${activeSymbol}...`);
+        setTimeout(() => {
+          if (activeSymbol === cleanSymbol) connectStream(cleanSymbol);
+        }, 2500);
       };
     }
 
-    document.getElementById("resetPinsBtn").addEventListener("click", () => {
-      state.tracked.clear();
-      state.pinnedKeys.clear();
-      renderSidebar(Date.now());
+    function renderDominatingBoxes() {
+      const totalBuyUsdt = summary.retail.buy.usdt + summary.whale.buy.usdt;
+      const totalSellUsdt = summary.retail.sell.usdt + summary.whale.sell.usdt;
+
+      document.getElementById("domTotalBuy").textContent =
+        `${formatMoney(totalBuyUsdt)} (R: ${formatMoney(summary.retail.buy.usdt)} + W: ${formatMoney(summary.whale.buy.usdt)})`;
+      document.getElementById("domTotalSell").textContent =
+        `${formatMoney(totalSellUsdt)} (R: ${formatMoney(summary.retail.sell.usdt)} + W: ${formatMoney(summary.whale.sell.usdt)})`;
+
+      const volCard = document.getElementById("domSingleCard");
+      const volChip = document.getElementById("domChip");
+      const volWinner = document.getElementById("domWinner");
+      const volDiff = document.getElementById("domDiff");
+
+      volCard.classList.remove("buy-dom", "sell-dom");
+      if (totalBuyUsdt === 0 && totalSellUsdt === 0) {
+        volChip.textContent = "WAITING";
+        volWinner.textContent = "No Volume Yet";
+        volDiff.textContent = "$0.00";
+      } else if (totalBuyUsdt > totalSellUsdt) {
+        volCard.classList.add("buy-dom");
+        volChip.textContent = "BUY DOMINATING";
+        volWinner.textContent = "BUY Volume Leading";
+        volDiff.textContent = formatMoney(totalBuyUsdt - totalSellUsdt);
+      } else if (totalSellUsdt > totalBuyUsdt) {
+        volCard.classList.add("sell-dom");
+        volChip.textContent = "SELL DOMINATING";
+        volWinner.textContent = "SELL Volume Leading";
+        volDiff.textContent = formatMoney(totalSellUsdt - totalBuyUsdt);
+      } else {
+        volChip.textContent = "BALANCED";
+        volWinner.textContent = "Equal BUY & SELL Volume";
+        volDiff.textContent = "$0.00";
+      }
+
+      const totalBuyOrders = summary.retail.buy.count + summary.whale.buy.count;
+      const totalSellOrders = summary.retail.sell.count + summary.whale.sell.count;
+
+      document.getElementById("orderDomTotalBuy").textContent = totalBuyOrders.toLocaleString();
+      document.getElementById("orderDomTotalSell").textContent = totalSellOrders.toLocaleString();
+
+      const ordCard = document.getElementById("orderDomCard");
+      const ordChip = document.getElementById("orderDomChip");
+      const ordWinner = document.getElementById("orderDomWinner");
+      const ordDiff = document.getElementById("orderDomDiff");
+
+      ordCard.classList.remove("buy-dom", "sell-dom");
+      if (totalBuyOrders === 0 && totalSellOrders === 0) {
+        ordChip.textContent = "WAITING";
+        ordWinner.textContent = "No Orders Yet";
+        ordDiff.textContent = "0";
+      } else if (totalBuyOrders > totalSellOrders) {
+        ordCard.classList.add("buy-dom");
+        ordChip.textContent = "BUY ORDERS LEADING";
+        ordWinner.textContent = "BUY Order Count Higher";
+        ordDiff.textContent = (totalBuyOrders - totalSellOrders).toLocaleString();
+      } else if (totalSellOrders > totalBuyOrders) {
+        ordCard.classList.add("sell-dom");
+        ordChip.textContent = "SELL ORDERS LEADING";
+        ordWinner.textContent = "SELL Order Count Higher";
+        ordDiff.textContent = (totalSellOrders - totalBuyOrders).toLocaleString();
+      } else {
+        ordChip.textContent = "BALANCED";
+        ordWinner.textContent = "Equal BUY & SELL Orders";
+        ordDiff.textContent = "0";
+      }
+    }
+
+    function renderTapeBoxes() {
+      const cLong = tapeStats.current.long;
+      const cShort = tapeStats.current.short;
+      const oLong = tapeStats.other.long;
+      const oShort = tapeStats.other.short;
+
+      document.getElementById("currTapeBadge").textContent = `${cLong.count + cShort.count} trades`;
+      document.getElementById("currLongCount").textContent = cLong.count.toLocaleString();
+      document.getElementById("currLongVol").textContent = formatQty(cLong.vol);
+      document.getElementById("currLongUsdt").textContent = formatMoney(cLong.usdt);
+      document.getElementById("currShortCount").textContent = cShort.count.toLocaleString();
+      document.getElementById("currShortVol").textContent = formatQty(cShort.vol);
+      document.getElementById("currShortUsdt").textContent = formatMoney(cShort.usdt);
+
+      document.getElementById("otherTapeBadge").textContent = `${oLong.count + oShort.count} trades`;
+      document.getElementById("otherLongCount").textContent = oLong.count.toLocaleString();
+      document.getElementById("otherLongVol").textContent = formatQty(oLong.vol);
+      document.getElementById("otherLongUsdt").textContent = formatMoney(oLong.usdt);
+      document.getElementById("otherShortCount").textContent = oShort.count.toLocaleString();
+      document.getElementById("otherShortVol").textContent = formatQty(oShort.vol);
+      document.getElementById("otherShortUsdt").textContent = formatMoney(oShort.usdt);
+
+      const renderFeed = (elId, list, emptyText) => {
+        const el = document.getElementById(elId);
+        if (!list.length) {
+          el.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
+          return;
+        }
+        el.innerHTML = list.slice(0, 40).map(t => {
+          const isBuy = t.side === "buy";
+          return `
+            <div class="trade-box ${isBuy ? "buy" : "sell"}">
+              <div class="box-top">
+                <span>Price: ${t.priceStr} • ${t.time}</span>
+                <span class="side-tag ${isBuy ? "buy" : "sell"}">${isBuy ? "LONG / BUY" : "SHORT / SELL"}</span>
+              </div>
+              <div class="box-metrics">
+                <div>Qty: <b>${formatQty(t.size)}</b></div>
+                <div>USDT: <b>${formatMoney(t.usdt)}</b></div>
+                <div>Size Tier: <b>${t.category}</b></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      };
+
+      renderFeed("currTapeList", currPriceTradesFeed, "No trades executed at exact current price yet.");
+      renderFeed("otherTapeList", otherPriceTradesFeed, "No trades on other/previous prices yet.");
+    }
+
+    function renderRangeOrderBook() {
+      const sellEl = document.getElementById("rangeSellList");
+      const buyEl = document.getElementById("rangeBuyList");
+
+      if (rangeLow === null || rangeHigh === null) {
+        document.getElementById("activeRangeLabel").textContent = "Not Set";
+        document.getElementById("rangeAskLevelsCount").textContent = "0";
+        document.getElementById("rangeAskTotalQty").textContent = "0.0000";
+        document.getElementById("rangeBidLevelsCount").textContent = "0";
+        document.getElementById("rangeBidTotalQty").textContent = "0.0000";
+        document.getElementById("biggestSellWallLabel").textContent = "-";
+        sellEl.innerHTML = `<div class="empty-msg">Enter two price values and click Scan Range.</div>`;
+        buyEl.innerHTML = `<div class="empty-msg">Enter two price values and click Scan Range.</div>`;
+        return;
+      }
+
+      const asksRes = getRangeOrders(asksMap, rangeLow, rangeHigh, wallMultiplier);
+      const bidsRes = getRangeOrders(bidsMap, rangeLow, rangeHigh, wallMultiplier);
+
+      document.getElementById("activeRangeLabel").textContent = `${rangeLow} → ${rangeHigh}`;
+      document.getElementById("rangeAskLevelsCount").textContent = asksRes.items.length.toLocaleString();
+      document.getElementById("rangeAskTotalQty").textContent = formatQty(asksRes.totalQty);
+      document.getElementById("rangeBidLevelsCount").textContent = bidsRes.items.length.toLocaleString();
+      document.getElementById("rangeBidTotalQty").textContent = formatQty(bidsRes.totalQty);
+
+      document.getElementById("biggestSellWallLabel").textContent = asksRes.biggest
+        ? `${asksRes.biggest.price} (${formatQty(asksRes.biggest.qty)} / ${formatMoney(asksRes.biggest.usdt)})`
+        : "None in Range";
+
+      if (!asksRes.items.length) {
+        sellEl.innerHTML = `<div class="empty-msg">No Sell (Ask) orders found in ${rangeLow} – ${rangeHigh}.</div>`;
+      } else {
+        sellEl.innerHTML = asksRes.items.slice(0, MAX_RENDER_BOXES).map(it => `
+          <div class="trade-box sell ${it.isBigWall ? "whale-box" : ""}">
+            <div class="box-top">
+              <span>Sell Price: ${it.price}</span>
+              ${it.isBigWall ? `<span class="wall-tag">BIG SELL WALL</span>` : `<span class="side-tag sell">ASK</span>`}
+            </div>
+            <div class="box-metrics">
+              <div>Qty: <b>${formatQty(it.qty)}</b></div>
+              <div>Value: <b>${formatMoney(it.usdt)}</b></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if (!bidsRes.items.length) {
+        buyEl.innerHTML = `<div class="empty-msg">No Buy (Bid) orders found in ${rangeLow} – ${rangeHigh}.</div>`;
+      } else {
+        buyEl.innerHTML = bidsRes.items.slice(0, MAX_RENDER_BOXES).map(it => `
+          <div class="trade-box buy ${it.isBigWall ? "whale-box" : ""}">
+            <div class="box-top">
+              <span>Buy Price: ${it.price}</span>
+              ${it.isBigWall ? `<span class="wall-tag">BIG BUY WALL</span>` : `<span class="side-tag buy">BID</span>`}
+            </div>
+            <div class="box-metrics">
+              <div>Qty: <b>${formatQty(it.qty)}</b></div>
+              <div>Value: <b>${formatMoney(it.usdt)}</b></div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderDashboard() {
+      document.getElementById("totalTradesLabel").textContent = rawTrades.length.toLocaleString();
+
+      const rTotal = summary.retail.buy.count + summary.retail.sell.count;
+      const wTotal = summary.whale.buy.count + summary.whale.sell.count;
+      document.getElementById("retailTotalBadge").textContent = `${rTotal.toLocaleString()} trades`;
+      document.getElementById("whaleTotalBadge").textContent = `${wTotal.toLocaleString()} trades`;
+
+      document.getElementById("rBuyCount").textContent = summary.retail.buy.count.toLocaleString();
+      document.getElementById("rBuyVol").textContent = formatQty(summary.retail.buy.vol);
+      document.getElementById("rBuyUsdt").textContent = formatMoney(summary.retail.buy.usdt);
+      document.getElementById("rSellCount").textContent = summary.retail.sell.count.toLocaleString();
+      document.getElementById("rSellVol").textContent = formatQty(summary.retail.sell.vol);
+      document.getElementById("rSellUsdt").textContent = formatMoney(summary.retail.sell.usdt);
+
+      document.getElementById("wBuyCount").textContent = summary.whale.buy.count.toLocaleString();
+      document.getElementById("wBuyVol").textContent = formatQty(summary.whale.buy.vol);
+      document.getElementById("wBuyUsdt").textContent = formatMoney(summary.whale.buy.usdt);
+      document.getElementById("wSellCount").textContent = summary.whale.sell.count.toLocaleString();
+      document.getElementById("wSellVol").textContent = formatQty(summary.whale.sell.vol);
+      document.getElementById("wSellUsdt").textContent = formatMoney(summary.whale.sell.usdt);
+
+      renderDominatingBoxes();
+      renderTapeBoxes();
+      renderRangeOrderBook();
+
+      const retailArr = [];
+      const whaleArr = [];
+      for (const b of boxesMap.values()) {
+        if (b.category === "Whale") whaleArr.push(b);
+        else retailArr.push(b);
+      }
+      retailArr.sort((a, b) => b.usdt - a.usdt);
+      whaleArr.sort((a, b) => b.usdt - a.usdt);
+
+      const retailEl = document.getElementById("retailBoxes");
+      const whaleEl = document.getElementById("whaleBoxes");
+
+      retailEl.innerHTML = retailArr.length
+        ? retailArr.slice(0, MAX_RENDER_BOXES).map(b => `
+          <div class="trade-box ${b.side}">
+            <div class="box-top">
+              <span>Price: ${b.priceStr}</span>
+              <span class="side-tag ${b.side}">${b.side.toUpperCase()}</span>
+            </div>
+            <div class="box-metrics">
+              <div>Orders: <b>${b.count}</b></div>
+              <div>Qty: <b>${formatQty(b.vol)}</b></div>
+              <div>USDT: <b>${formatMoney(b.usdt)}</b></div>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="empty-msg">No retailer price buckets yet.</div>`;
+
+      whaleEl.innerHTML = whaleArr.length
+        ? whaleArr.slice(0, MAX_RENDER_BOXES).map(b => `
+          <div class="trade-box whale-box ${b.side}">
+            <div class="box-top">
+              <span>Price: ${b.priceStr}</span>
+              <span class="side-tag ${b.side}">${b.side.toUpperCase()}</span>
+            </div>
+            <div class="box-metrics">
+              <div>Orders: <b>${b.count}</b></div>
+              <div>Qty: <b>${formatQty(b.vol)}</b></div>
+              <div>USDT: <b>${formatMoney(b.usdt)}</b></div>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="empty-msg">No whale price buckets yet.</div>`;
+    }
+
+    function resetAllData() {
+      rawTrades = [];
+      summary = createEmptySummary();
+      boxesMap.clear();
+      tapeStats = createEmptyTapeStats();
+      currPriceTradesFeed = [];
+      otherPriceTradesFeed = [];
+      needsRender = true;
+      renderDashboard();
+    }
+
+    async function handleCandleCloseAndRotate(closedCandleStart, newCandleStart, tradesToArchive) {
+      if (isRotatingCandle) return;
+      isRotatingCandle = true;
+      try {
+        const autoSave = document.getElementById("autoSaveCsvCheckbox");
+        if (autoSave && autoSave.checked && tradesToArchive.length > 0) {
+          await saveTradesToCsv(tradesToArchive, closedCandleStart, true);
+        }
+      } finally {
+        isRotatingCandle = false;
+      }
+    }
+
+    function checkCandleRotation(nowMs = Date.now()) {
+      const candleStart = getCandleStartMs(nowMs);
+      const candleEnd = candleStart + HOUR_MS;
+      document.getElementById("candleWindowLabel").textContent = `${formatClockHM(candleStart)} - ${formatClockHM(candleEnd)}`;
+      document.getElementById("candleCountdownLabel").textContent = formatCountdown(candleEnd - nowMs);
+
+      if (candleStart !== currentCandleStartMs && !isRotatingCandle) {
+        const closedCandleStart = currentCandleStartMs;
+        const tradesToArchive = rawTrades.slice();
+        currentCandleStartMs = candleStart;
+        resetAllData();
+        handleCandleCloseAndRotate(closedCandleStart, candleStart, tradesToArchive);
+      }
+    }
+
+    async function saveTradesToCsv(tradesList, candleStartMs, isAuto = false) {
+      if (!tradesList || !tradesList.length) return false;
+      const candleEndMs = candleStartMs + HOUR_MS;
+      const candleRange = `${formatClockHM(candleStartMs)}-${formatClockHM(candleEndMs)}`;
+      const d = new Date(candleStartMs);
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+      const rows = tradesList.map(t => [
+        dateStr, candleRange, t.time, activeSymbol || "UNKNOWN", t.priceStr, t.size,
+        t.side, t.category, t.usdt.toFixed(2), thresholdMode, thresholdValue
+      ]);
+      const linesText = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n") + "\n";
+
+      if (typeof window.showSaveFilePicker === "function" && csvFileHandle) {
+        const file = await csvFileHandle.getFile();
+        const writable = await csvFileHandle.createWritable({ keepExistingData: true });
+        if (file.size > 0) {
+          await writable.seek(file.size);
+          await writable.write(linesText);
+        } else {
+          await writable.write(CSV_HEADERS.join(",") + "\n" + linesText);
+          csvHeaderWritten = true;
+        }
+        await writable.close();
+        return true;
+      }
+
+      const blob = new Blob([CSV_HEADERS.join(",") + "\n" + linesText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${activeSymbol || "PAIR"}_${dateStr}_${isAuto ? "AUTO_1H" : "MANUAL"}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      return true;
+    }
+
+    // Event listeners
+    document.getElementById("modeSelect").addEventListener("change", (e) => {
+      const lbl = document.getElementById("threshLabel");
+      const inp = document.getElementById("threshInput");
+      if (e.target.value === "USDT") {
+        lbl.textContent = "Min USDT ($)";
+        if (Number(inp.value) === 0.1) inp.value = "1000";
+      } else {
+        lbl.textContent = "Min Qty (Coin)";
+        if (Number(inp.value) === 1000) inp.value = "0.1";
+      }
     });
 
-    connect();
-    requestAnimationFrame(drawChart);
+    document.getElementById("applyBtn").addEventListener("click", () => {
+      const pairVal = document.getElementById("pairInput").value.trim().toUpperCase();
+      if (!pairVal) return;
+      thresholdMode = document.getElementById("modeSelect").value;
+      thresholdValue = Math.max(0, parseFloat(document.getElementById("threshInput").value) || 0);
+      document.getElementById("activeRuleLabel").textContent = thresholdMode === "USDT"
+        ? `USDT >= ${formatMoney(thresholdValue)}`
+        : `Qty >= ${thresholdValue}`;
+
+      resetAllData();
+      connectStream(pairVal);
+    });
+
+    document.getElementById("applyRangeBtn").addEventListener("click", () => {
+      const a = parseFloat(document.getElementById("rangePriceA").value);
+      const b = parseFloat(document.getElementById("rangePriceB").value);
+      const mult = Math.max(1, parseFloat(document.getElementById("wallMultInput").value) || 3);
+      if (Number.isNaN(a) || Number.isNaN(b)) return;
+
+      // Works whether entered low->high or high->low
+      rangeLow = Math.min(a, b);
+      rangeHigh = Math.max(a, b);
+      wallMultiplier = mult;
+      needsRender = true;
+      renderRangeOrderBook();
+    });
+
+    document.getElementById("clearRangeBtn").addEventListener("click", () => {
+      rangeLow = null;
+      rangeHigh = null;
+      document.getElementById("rangePriceA").value = "";
+      document.getElementById("rangePriceB").value = "";
+      renderRangeOrderBook();
+    });
+
+    document.getElementById("linkCsvBtn").addEventListener("click", async () => {
+      if (typeof window.showSaveFilePicker !== "function") return;
+      csvFileHandle = await window.showSaveFilePicker({
+        suggestedName: `${activeSymbol || "BINANCE"}_1H_OrderFlow.csv`,
+        types: [{ description: "CSV Files", accept: { "text/csv": [".csv"] } }]
+      });
+      const existingFile = await csvFileHandle.getFile();
+      csvHeaderWritten = existingFile.size > 0;
+      document.getElementById("csvTargetLabel").textContent = `${csvFileHandle.name} (Linked)`;
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      saveTradesToCsv(rawTrades, currentCandleStartMs, false);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", resetAllData);
+
+    setInterval(() => checkCandleRotation(Date.now()), 1000);
+    setInterval(() => {
+      if (needsRender) {
+        needsRender = false;
+        renderDashboard();
+      }
+    }, 250);
+
+    checkCandleRotation(Date.now());
   </script>
 </body>
 </html>
